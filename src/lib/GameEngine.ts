@@ -1,0 +1,95 @@
+import { Level1 } from "../RPGGame/scenes/Level1";
+import { Scene } from "./Scene";
+
+interface IGameConfig {
+    canvas_id: string,
+    fps?: number,
+    current_scene?: {
+        name: string,
+        scene: (game_engine: GameEngine) => Scene
+    }
+}
+
+const DEFAULT_FPS = 60;
+
+export class GameEngine {
+    private canvas: HTMLCanvasElement;
+    private ctx: CanvasRenderingContext2D
+
+    private currentSceneName: string;
+    private scenes: Map<string, Scene>;
+
+    private lastFrameTime: number;
+    private accumulatedTime: number;
+    private readonly timeStep: number;
+    private rafId: number | null;
+    private isRunning: boolean;
+
+    constructor(configs: IGameConfig) {
+        this.canvas = document.querySelector<HTMLCanvasElement>(configs?.canvas_id)! as HTMLCanvasElement;
+        this.ctx = this.canvas!.getContext("2d")! as CanvasRenderingContext2D;
+
+        this.lastFrameTime = 0;
+        this.accumulatedTime = 0;
+        this.timeStep = 1000 / (configs?.fps || DEFAULT_FPS);
+        this.rafId = null;
+        this.isRunning = false;
+
+        this.scenes = configs.current_scene ? new Map().set(
+            configs.current_scene.name,
+            configs.current_scene.scene(this)
+        ) :  new Map();
+
+        this.currentSceneName = configs.current_scene ? configs.current_scene.name : '';
+    }
+
+    private currentScene(): Scene | undefined {
+        return this.scenes.get(this.currentSceneName);
+    }
+
+    public changeScene(name: string, scene: Scene): void {
+        this.currentSceneName = name;
+        this.scenes.set(name, scene);
+    }
+
+    private update(deltaTime: number): void {
+        const scene = this.currentScene();
+        if (scene) {
+            scene.update(deltaTime);
+        }
+    }
+
+    private mainLoop = (timestamp: number): void => {
+        if (!this.isRunning) return;
+
+        const deltaTime = timestamp - this.lastFrameTime;
+        this.lastFrameTime = timestamp;
+
+        // Accumulate all the time since the last frame.
+        this.accumulatedTime += deltaTime;
+
+        // Fixed time step updates.
+        // If there's enough accumulated time to run one or more fixed updates, run them.
+        while (this.accumulatedTime >= this.timeStep) {
+            this.update(this.timeStep); // Here, we pass the fixed time step size.
+            this.accumulatedTime -= this.timeStep;
+        }
+
+        this.rafId = requestAnimationFrame(this.mainLoop);
+    };
+
+    public start(): void {
+        if (!this.isRunning) {
+            this.isRunning = true;
+            this.rafId = requestAnimationFrame(this.mainLoop);
+        }
+    }
+
+    public stop(): void {
+        if (this.rafId) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+        }
+        this.isRunning = false;
+    }
+}
