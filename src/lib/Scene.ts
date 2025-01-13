@@ -8,7 +8,5 @@ export abstract class Scene {
   }
 
   public abstract update(deltaTime: number): void;
-
-  public abstract render(): void;
 }
 

@@ -1,4 +1,3 @@
-import { Level1 } from "../RPGGame/scenes/Level1";
 import { Scene } from "./Scene";
 
 interface IGameConfig {
@@ -14,20 +13,24 @@ const DEFAULT_FPS = 60;
 
 export class GameEngine {
     private canvas: HTMLCanvasElement;
-    private ctx: CanvasRenderingContext2D
+    private _ctx: CanvasRenderingContext2D
 
     private currentSceneName: string;
     private scenes: Map<string, Scene>;
 
     private lastFrameTime: number;
     private accumulatedTime: number;
-    private readonly timeStep: number;
+    public readonly timeStep: number;
     private rafId: number | null;
     private isRunning: boolean;
 
+    get ctx(){
+        return this._ctx
+    }
+
     constructor(configs: IGameConfig) {
         this.canvas = document.querySelector<HTMLCanvasElement>(configs?.canvas_id)! as HTMLCanvasElement;
-        this.ctx = this.canvas!.getContext("2d")! as CanvasRenderingContext2D;
+        this._ctx = this.canvas!.getContext("2d")! as CanvasRenderingContext2D;
 
         this.lastFrameTime = 0;
         this.accumulatedTime = 0;
@@ -71,6 +74,7 @@ export class GameEngine {
         // Fixed time step updates.
         // If there's enough accumulated time to run one or more fixed updates, run them.
         while (this.accumulatedTime >= this.timeStep) {
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
             this.update(this.timeStep); // Here, we pass the fixed time step size.
             this.accumulatedTime -= this.timeStep;
         }
