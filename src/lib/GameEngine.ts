@@ -1,6 +1,8 @@
+import { eventBus } from "./EventBus";
 import { Action } from "./Inputs/Action";
 import { KeyboardInput } from "./Inputs/KeyboardInput";
 import { Scene } from "./Scene";
+import { KeyBoardEvent } from "../RPGGame/Events/index";
 
 interface IGameConfig {
     canvas_id: string,
@@ -19,8 +21,6 @@ export class GameEngine {
 
     private currentSceneName: string;
     private scenes: Map<string, Scene>;
-
-    private input: KeyboardInput;
 
     private lastFrameTime: number;
     private accumulatedTime: number;
@@ -49,11 +49,11 @@ export class GameEngine {
 
         this.currentSceneName = configs.current_scene ? configs.current_scene.name : '';
 
-        this.input = new KeyboardInput((action) => {
+        new KeyboardInput((action) => {
             const sceneActionName = this.currentScene()?.getActionMap().get(action.name)
             if(!sceneActionName) return;
 
-            this.currentScene()?.doAction(new Action(sceneActionName, action.type, action.pos))
+            eventBus.emit(KeyBoardEvent, new KeyBoardEvent(new Action(sceneActionName, action.type)))
         });
     }
 

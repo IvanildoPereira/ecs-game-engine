@@ -18,7 +18,5 @@ export abstract class Scene {
   getActionMap(): Map<string, string> {
     return this.actionMap;
   }
-
-  public abstract doAction(action: Action): void;
 }
 

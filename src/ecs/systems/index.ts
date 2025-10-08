@@ -16,21 +16,18 @@ export class Locator extends System {
 }
 
 export class SpriteRender extends System {
-    private game: GameEngine;
+    componentsRequired = new Set<Function>([SpriteComponent, TransformComponent]);
 
-    constructor(game: GameEngine){
+    constructor(){
         super();
-        this.game = game
     }
     
-    componentsRequired = new Set<Function>([SpriteComponent, TransformComponent]);
-    
-    update(entities: Set<Entity>): void {    
-        entities.forEach((entity) => {
+    update(ctx: CanvasRenderingContext2D, timestamp: number): void {    
+        this.getSystemEntities().forEach((entity) => {
             const sprite =  entity.getComponent(SpriteComponent)
             const transform = entity.getComponent(TransformComponent)
-            this.updateAnimation(this.game.timeStep, sprite)
-            this.render(this.game.ctx, sprite, transform.position)
+            this.updateAnimation(timestamp, sprite)
+            this.render(ctx, sprite, transform.position)
         })
     }
 
