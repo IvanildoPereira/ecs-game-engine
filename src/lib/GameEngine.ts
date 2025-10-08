@@ -1,3 +1,5 @@
+import { Action } from "./Inputs/Action";
+import { KeyboardInput } from "./Inputs/KeyboardInput";
 import { Scene } from "./Scene";
 
 interface IGameConfig {
@@ -17,6 +19,8 @@ export class GameEngine {
 
     private currentSceneName: string;
     private scenes: Map<string, Scene>;
+
+    private input: KeyboardInput;
 
     private lastFrameTime: number;
     private accumulatedTime: number;
@@ -44,6 +48,13 @@ export class GameEngine {
         ) :  new Map();
 
         this.currentSceneName = configs.current_scene ? configs.current_scene.name : '';
+
+        this.input = new KeyboardInput((action) => {
+            const sceneActionName = this.currentScene()?.getActionMap().get(action.name)
+            if(!sceneActionName) return;
+
+            this.currentScene()?.doAction(new Action(sceneActionName, action.type, action.pos))
+        });
     }
 
     private currentScene(): Scene | undefined {

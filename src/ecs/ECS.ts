@@ -1,39 +1,50 @@
 import Entity from "./Entity"
 import System from "./System"
 
-export default class ECS{
+export default class ECS {
     // Main state
     private entities = new Set<Entity>();
-    private systems = new Map<System, Set<Entity>>();
+    private systems: Set<System> = new Set();
 
-    public addEntity(entity: Entity){
-        this.entities.add(entity);
+    private entitiesToBeAdded: Set<Entity> = new Set();
+    private entitiesToBeKilled: Set<Entity> = new Set();
+
+    private entityIdCounter: number = 0;
+
+    public addEntity(entity?: Entity) {
+        const newEntity = entity ? entity : new Entity(Date.now(), 'entity')
+        newEntity.setId(this.entityIdCounter++);
+        this.entities.add(newEntity);
+        this.entitiesToBeAdded.add(newEntity);
+        return newEntity;
     }
 
-    public removeEntity(entity: Entity){
+    public AddEntityToSystems(entity: Entity) {
+        for (const system of this.systems) {
+            if (system.matches(entity)) system.addEntity(entity);
+            else system.removeEntity(entity);
+        }
+    }
+
+    public removeEntityFromSystems(entity: Entity) {
+        for (const system of this.systems) {
+            system.removeEntity(entity);
+        }
+    }
+
+    public removeEntity(entity: Entity) {
         this.entities.delete(entity);
     }
 
     public addSystem(system: System): void {
-        // Checking invariant: systems should not have an empty
-        // Components list, or they'll run on every entity. Simply remove
-        // or special case this check if you do want a System that runs
-        // on everything.
-        if (system.componentsRequired.size == 0) {
-            console.warn("System not added: empty Components list.");
-            console.warn(system);
-            return;
-        }
+        this.systems.add(system);
+    }
 
-        // Give system a reference to the ECS so it can actually do
-        // anything.
-        system.ecs = this;
-
-        // Save system and set who it should track immediately.
-        this.systems.set(system, new Set());
-        for (let entity of this.entities.keys()) {
-            this.checkES(entity, system);
+    public getSystem<T extends System>(systemClass: new (...args: any[]) => T): T | undefined {
+        for (const system of this.systems) {
+            if (system instanceof systemClass) return system as T;
         }
+        return undefined;
     }
 
     public removeSystem(system: System): void {
@@ -41,23 +52,17 @@ export default class ECS{
     }
 
     public update(): void {
-        // Update all systems. (Later, we'll add a way to specify the
-        // update order.)
-        for (let [system, entities] of this.systems.entries()) {
-            system.update(entities)
+        for (const entity of this.entitiesToBeAdded) {
+            this.entities.add(entity);
+            this.AddEntityToSystems(entity);
         }
-    }
 
-    private checkES(entity: Entity, system: System): void {
-        let have = entity;
-        let need = system.componentsRequired;
-        if (have.hasAll(need)) {
-            // should be in system
-            this.systems.get(system)?.add(entity); // no-op if in
-            console.log(this.systems)
-        } else {
-            // should not be in system
-            this.systems.get(system)?.delete(entity); // no-op if out
+        this.entitiesToBeAdded.clear();
+
+        for (const entity of this.entitiesToBeKilled) {
+            this.removeEntityFromSystems(entity);
+            this.entities.delete(entity);
         }
+        this.entitiesToBeKilled.clear();
     }
 }
