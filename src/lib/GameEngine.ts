@@ -7,6 +7,8 @@ import { KeyBoardEvent } from "../RPGGame/Events/index";
 interface IGameConfig {
     canvas_id: string,
     fps?: number,
+    game_width?: number,
+    game_height?: number,
     current_scene?: {
         name: string,
         scene: (game_engine: GameEngine) => Scene
@@ -28,13 +30,16 @@ export class GameEngine {
     private rafId: number | null;
     private isRunning: boolean;
 
-    get ctx(){
+    get ctx() {
         return this._ctx
     }
 
     constructor(configs: IGameConfig) {
         this.canvas = document.querySelector<HTMLCanvasElement>(configs?.canvas_id)! as HTMLCanvasElement;
         this._ctx = this.canvas!.getContext("2d")! as CanvasRenderingContext2D;
+
+        this.canvas.width = configs?.game_width || 800;
+        this.canvas.height = configs?.game_height || 600;
 
         this.lastFrameTime = 0;
         this.accumulatedTime = 0;
@@ -45,13 +50,13 @@ export class GameEngine {
         this.scenes = configs.current_scene ? new Map().set(
             configs.current_scene.name,
             configs.current_scene.scene(this)
-        ) :  new Map();
+        ) : new Map();
 
         this.currentSceneName = configs.current_scene ? configs.current_scene.name : '';
 
         new KeyboardInput((action) => {
             const sceneActionName = this.currentScene()?.getActionMap().get(action.name)
-            if(!sceneActionName) return;
+            if (!sceneActionName) return;
 
             eventBus.emit(KeyBoardEvent, new KeyBoardEvent(new Action(sceneActionName, action.type)))
         });
@@ -84,12 +89,15 @@ export class GameEngine {
 
         // Fixed time step updates.
         // If there's enough accumulated time to run one or more fixed updates, run them.
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.ctx.save();
+        
         while (this.accumulatedTime >= this.timeStep) {
-            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
             this.update(this.timeStep); // Here, we pass the fixed time step size.
             this.accumulatedTime -= this.timeStep;
         }
 
+        this.ctx.restore();
         this.rafId = requestAnimationFrame(this.mainLoop);
     };
 

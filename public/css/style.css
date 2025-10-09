@@ -1,19 +1,36 @@
-*{
+* {
+    box-sizing:border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
-    font-family: 'Helvetica', cursive;
 }
-
-body{
+  
+body {
+    background: #333;
+    padding: 0;
+    margin: 0;
     overflow: hidden;
 }
-
-canvas{
-    top: 0;
-    left: 0;
+  
+.game-container {
+    position: relative; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    max-width: 1150px;
+    margin: auto;
 }
 
-img{
-    display: none;
+.canvas_container{
+    display: flex;
+    margin: 0 auto;
+    justify-content: center; 
+    align-items: center;
+}
+  
+.game-container canvas {
+    image-rendering: pixelated;
+    border: #000 solid 2px;
+    background-color: #fff;
 }

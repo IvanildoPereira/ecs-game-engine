@@ -1,14 +1,12 @@
-import { TransformComponent } from "../../../ecs/components/index"
-import { Animations } from "../../../ecs/components/Sprite/Animations"
-import { FrameIndexPattern } from "../../../ecs/components/Sprite/FrameIndexPattern"
-import { SpriteComponent } from "../../../ecs/components/Sprite/SpriteComponent"
 import Entity from "../../../ecs/Entity"
 import Vector2 from "../../../lib/Vector2"
+import AnimationComponent from "../../components/AnimationComponent"
+import CameraFollowComponent from "../../components/CameraFollowComponent"
 import { KeyboardControlledComponent } from "../../components/KeyboardControlledComponent"
+import SpriteComponent from "../../components/SpriteComponent"
+import StateComponent from "../../components/StateComponent"
+import TransformComponent from "../../components/TransformComponent"
 import { resources } from "../../Resource"
-import { PICK_UP_DOWN, STAND_DOWN, STAND_LEFT, STAND_RIGHT, STAND_UP, WALK_DOWN, WALK_LEFT, WALK_RIGHT, WALK_UP } from "./heroAnimations"
-
-
 export class Hero extends Entity {
     constructor(id: number, name: string) {
         super(id, name)
@@ -17,28 +15,48 @@ export class Hero extends Entity {
 
     ready() {
         this.addComponent(new TransformComponent({
-            position: new Vector2(0, 0),
-            size: new Vector2(32, 32)
+            position: new Vector2(150, 500),
+            size: new Vector2(32, 48)
         }))
-        this.addComponent(new KeyboardControlledComponent()),
+        this.addComponent(new KeyboardControlledComponent())
         this.addComponent(new SpriteComponent({
             resource: resources.images.hero,
-            frameSize: new Vector2(32, 32),
-            hFrames: 3,
-            vFrames: 8,
-            frame: 1,
-            position: new Vector2(0, 0),
-            animations: new Animations({
-                walkDown: new FrameIndexPattern(WALK_DOWN),
-                walkUp: new FrameIndexPattern(WALK_UP),
-                walkLeft: new FrameIndexPattern(WALK_LEFT),
-                walkRight: new FrameIndexPattern(WALK_RIGHT),
-                standDown: new FrameIndexPattern(STAND_DOWN),
-                standUp: new FrameIndexPattern(STAND_UP),
-                standLeft: new FrameIndexPattern(STAND_LEFT),
-                standRight: new FrameIndexPattern(STAND_RIGHT),
-                pickUpDown: new FrameIndexPattern(PICK_UP_DOWN),
-            })
+            sheetColumns: 4,
+            sheetRows: 4,
+            currentFrame: 0,
+            order: 1
         }))
+        this.addComponent(new StateComponent({
+            initialState: 'STANDING_DOWN',
+        }))
+        this.addComponent(new AnimationComponent({
+            'WALKING_DOWN': {
+                startFrame: 0, endFrame: 3, frameTime: 250, loop: true
+            },
+            'WALKING_LEFT': {
+                startFrame: 4, endFrame: 7, frameTime: 250, loop: true
+            },
+            'WALKING_RIGHT': {
+                startFrame: 8, endFrame: 11, frameTime: 250, loop: true
+            },
+            'WALKING_UP': {
+                startFrame: 12, endFrame: 15, frameTime: 250, loop: true
+            },
+            
+            'STANDING_DOWN': {
+                startFrame: 0, endFrame: 0, frameTime: 250, loop: false
+            },
+            'STANDING_RIGHT': {
+                startFrame: 8, endFrame: 8, frameTime: 250, loop: false
+            },
+            'STANDING_UP': {
+                startFrame: 12, endFrame: 12, frameTime: 250, loop: false
+            },
+            'STANDING_LEFT': {
+                startFrame: 4, endFrame: 4, frameTime: 250, loop: false
+            }
+        }, 
+        this.getComponent(StateComponent).current))    
+        this.addComponent(new CameraFollowComponent())   
     }
 }

@@ -5,7 +5,7 @@ class Resources {
   constructor() {
     // Everything we plan to download
     this.toLoad = {
-      hero: "/sprites/hero-sheet.png",
+      hero: "assets/sprites/heroPlayer.png",
     };
 
     // A bucket to keep all of our images
