@@ -53,13 +53,7 @@ export class GameEngine {
         ) : new Map();
 
         this.currentSceneName = configs.current_scene ? configs.current_scene.name : '';
-
-        new KeyboardInput((action) => {
-            const sceneActionName = this.currentScene()?.getActionMap().get(action.name)
-            if (!sceneActionName) return;
-
-            eventBus.emit(KeyBoardEvent, new KeyBoardEvent(new Action(sceneActionName, action.type)))
-        });
+        this.input();
     }
 
     private currentScene(): Scene | undefined {
@@ -78,6 +72,22 @@ export class GameEngine {
         }
     }
 
+    private input(){
+        new KeyboardInput((action) => {
+            const sceneActionName = this.currentScene()?.getActionMap().get(action.name)
+            if (!sceneActionName) return;
+
+            eventBus.emit(KeyBoardEvent, new KeyBoardEvent(new Action(sceneActionName, action.type)))
+        });
+    }
+
+    private render(): void {
+        const scene = this.currentScene();
+        if (scene) {
+            scene.render(this.ctx);
+        }    
+    }
+
     private mainLoop = (timestamp: number): void => {
         if (!this.isRunning) return;
 
@@ -91,13 +101,15 @@ export class GameEngine {
         // If there's enough accumulated time to run one or more fixed updates, run them.
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.ctx.save();
-        
+                
         while (this.accumulatedTime >= this.timeStep) {
             this.update(this.timeStep); // Here, we pass the fixed time step size.
             this.accumulatedTime -= this.timeStep;
         }
 
+        this.render();
         this.ctx.restore();
+
         this.rafId = requestAnimationFrame(this.mainLoop);
     };
 

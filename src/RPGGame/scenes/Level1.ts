@@ -44,6 +44,10 @@ export class Level1 extends Scene {
         this.ecs.getSystem(CameraMovementSystem)?.update()
         this.ecs.getSystem(KeyboardControlSystem)
         this.ecs.getSystem(AnimationSystem)?.update(deltaTime)
-        this.ecs.getSystem(SpriteRenderSystem)?.update(this.game.ctx)
+    }
+
+    public render(ctx: CanvasRenderingContext2D): void {
+        this.ecs.getSystem(CameraMovementSystem)?.applyTranslation()
+        this.ecs.getSystem(SpriteRenderSystem)?.update(ctx)
     }
 } 

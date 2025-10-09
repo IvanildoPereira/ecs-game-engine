@@ -11,6 +11,8 @@ export abstract class Scene {
   
   public abstract update(deltaTime: number): void;
 
+  public abstract render(ctx: CanvasRenderingContext2D): void;
+
   registerAction(key: string, actionName: string): void {
     this.actionMap.set(key, actionName);
   }

@@ -39,7 +39,7 @@ export const level_config: ILevelConfig = {
             {
                 name: 'above_world',
                 spots: aboveWorld,
-                order: 2,
+                order: 3,
             }
         ],       
     }

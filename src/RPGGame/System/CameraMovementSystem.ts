@@ -28,7 +28,6 @@ export class CameraMovementSystem extends System {
             const transform = entity.getComponent(TransformComponent)
             this.cameraFollow(transform)
         })
-        this.applyTranslation()
     }
 
     cameraFollow(transform: TransformComponent) {

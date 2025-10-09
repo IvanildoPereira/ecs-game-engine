@@ -3,6 +3,7 @@ import Vector2 from "../../../lib/Vector2"
 import AnimationComponent from "../../components/AnimationComponent"
 import CameraFollowComponent from "../../components/CameraFollowComponent"
 import { KeyboardControlledComponent } from "../../components/KeyboardControlledComponent"
+import RigidBodyComponent from "../../components/RigidBodyComponent"
 import SpriteComponent from "../../components/SpriteComponent"
 import StateComponent from "../../components/StateComponent"
 import TransformComponent from "../../components/TransformComponent"
@@ -18,13 +19,14 @@ export class Hero extends Entity {
             position: new Vector2(150, 500),
             size: new Vector2(32, 48)
         }))
+        this.addComponent(new RigidBodyComponent())
         this.addComponent(new KeyboardControlledComponent())
         this.addComponent(new SpriteComponent({
             resource: resources.images.hero,
             sheetColumns: 4,
             sheetRows: 4,
             currentFrame: 0,
-            order: 1
+            order: 2
         }))
         this.addComponent(new StateComponent({
             initialState: 'STANDING_DOWN',

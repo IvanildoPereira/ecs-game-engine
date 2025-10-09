@@ -1,60 +1,83 @@
-export default class Vector2{
+export default class Vector2 {
     x: number;
     y: number;
 
-    constructor(x: number, y: number){
+    constructor(x = 0, y = 0) {
         this.x = x;
         this.y = y;
     }
 
-    // Length or magnetude
-    length(): number{
+    // Returns the magnitude
+    length(): number {
         return Math.sqrt(this.x * this.x + this.y * this.y);
     }
 
-    add(vector2: Vector2): Vector2{
-        this.x = vector2.x + this.x;
-        this.y = vector2.y + this.y;
+    // Returns a new Vector2 (does NOT modify this)
+    clone(): Vector2 {
+        return new Vector2(this.x, this.y);
+    }
+
+    // Add another vector (mutates this)
+    add(v: Vector2): Vector2 {
+        this.x += v.x;
+        this.y += v.y;
         return this;
     }
 
-    subtract(vector2: Vector2): Vector2{
-        this.x = vector2.x - this.x;
-        this.y = vector2.y - this.y;
+    // Subtract another vector (mutates this)
+    subtract(v: Vector2): Vector2 {
+        this.x -= v.x;
+        this.y -= v.y;
         return this;
     }
 
-    scale(value: number): Vector2{
-        this.x = this.x * value;
-        this.y = this.y * value;
+    // Multiply by scalar (mutates this)
+    multiplyScalar(s: number): Vector2 {
+        this.x *= s;
+        this.y *= s;
         return this;
     }
 
-    dot(vector2: Vector2): number{
-        return (this.x * vector2.x + this.y * vector2.y);
+    // Dot product
+    dot(v: Vector2): number {
+        return this.x * v.x + this.y * v.y;
     }
 
-    cross(vector2: Vector2): number{
-        return (this.x * vector2.x - this.y * vector2.y);
+    // Cross product (2D)
+    cross(v: Vector2): number {
+        return this.x * v.y - this.y * v.x;
     }
 
-    normalize(): Vector2{
-        let length = this.length();
-        if (length > 0) {
-            length = 1 / length;
+    // Normalize (mutates this)
+    normalize(): Vector2 {
+        const len = this.length();
+        if (len > 0) {
+            this.x /= len;
+            this.y /= len;
         }
-        return this.scale(length);
+        return this;
     }
 
-    distance(vector2: Vector2): number{
-        let x = this.x - vector2.x;
-        let y = this.y - vector2.y;
-        return Math.sqrt(x * x + y * y);
+    // Distance to another vector
+    distance(v: Vector2): number {
+        const dx = this.x - v.x;
+        const dy = this.y - v.y;
+        return Math.sqrt(dx * dx + dy * dy);
     }
 
-    zero(){
+    // Reset to zero
+    zero(): Vector2 {
         this.x = 0;
         this.y = 0;
         return this;
+    }
+
+    // Static helper to sum two vectors without mutating
+    static add(a: Vector2, b: Vector2): Vector2 {
+        return new Vector2(a.x + b.x, a.y + b.y);
+    }
+
+    static subtract(a: Vector2, b: Vector2): Vector2 {
+        return new Vector2(a.x - b.x, a.y - b.y);
     }
 }
