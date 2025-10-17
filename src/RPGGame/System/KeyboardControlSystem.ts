@@ -1,15 +1,20 @@
-import Entity from "../../ecs/Entity";
-import System from "../../ecs/System";
+import Entity from "../../lib/ecs/Entity";
+import System from "../../lib/ecs/System";
 import { eventBus } from "../../lib/EventBus";
 import { Action } from "../../lib/Inputs/Action";
 import Vector2 from "../../lib/Vector2";
-import { KeyboardControlledComponent } from "../components/KeyboardControlledComponent";
-import StateComponent from "../components/StateComponent";
-import TransformComponent from "../components/TransformComponent";
+import { KeyboardControlledComponent, RigidBodyComponent } from "../components/index";
 import { KeyBoardEvent } from "../Events/index";
 
 export class KeyboardControlSystem extends System {
-    componentsRequired = new Set<Function>([KeyboardControlledComponent, TransformComponent, StateComponent]);
+    componentsRequired = new Set<Function>([KeyboardControlledComponent, RigidBodyComponent]);
+
+    private directions: Record<string, Vector2> = {
+        UP: new Vector2(0, -1),
+        DOWN: new Vector2(0, 1),
+        LEFT: new Vector2(-1, 0),
+        RIGHT: new Vector2(1, 0),
+    };
 
     constructor() {
         super();
@@ -21,27 +26,17 @@ export class KeyboardControlSystem extends System {
     }
 
     handleAction(entity: Entity, action: Action) {
-        const transform = entity.getComponent(TransformComponent)
-        const state = entity.getComponent(StateComponent)
+        const rb = entity.getComponent(RigidBodyComponent);
+        if (!rb || rb.isStatic) return;
 
-        const isStartAction = action.type === 'START'
+        const dir = this.directions[action.name];
 
-        if (action.name === 'UP') {
-            isStartAction && transform.position.add(new Vector2(0, -2))
-            state.changeState(isStartAction ? 'WALKING_UP' : 'STANDING_UP')
+        if (!dir) return; // only handle movement directions here
 
-        }
-        else if (action.name === 'DOWN') {
-            isStartAction && transform.position.add(new Vector2(0, 2))
-            state.changeState(isStartAction ? 'WALKING_DOWN' : 'STANDING_DOWN')
-        }
-        else if (action.name === 'LEFT') {
-            isStartAction && transform.position.add(new Vector2(-2, 0))
-            state.changeState(isStartAction ? 'WALKING_LEFT' : 'STANDING_LEFT')
-        }
-        else if (action.name === 'RIGHT') {
-            isStartAction && transform.position.add(new Vector2(2, 0))
-            state.changeState(isStartAction ? 'WALKING_RIGHT' : 'STANDING_RIGHT')
+        if (action.type === "START") {
+            rb.velocity.add(dir.clone().multiplyScalar(rb.maxSpeed));
+        } else if (action.type === "END") {
+            rb.velocity = new Vector2(0, 0);
         }
     }
 

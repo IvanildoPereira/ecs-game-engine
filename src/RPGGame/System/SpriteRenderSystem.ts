@@ -1,7 +1,5 @@
-import System from "../../ecs/System";
-import SpriteComponent from "../components/SpriteComponent";
-import TransformComponent from "../components/TransformComponent";
-
+import System from "../../lib/ecs/System";
+import { SpriteComponent, TransformComponent } from "../components/index";
 export class SpriteRenderSystem extends System {
   componentsRequired = new Set<Function>([SpriteComponent, TransformComponent]);
 
@@ -25,7 +23,7 @@ export class SpriteRenderSystem extends System {
 
 
   render(ctx: CanvasRenderingContext2D, sprite: SpriteComponent, transform: TransformComponent) {
-    if (!sprite.resource.isLoaded) {
+    if (!sprite.resource) {
       return;
     }
 
@@ -39,7 +37,7 @@ export class SpriteRenderSystem extends System {
     const frameCoordY = Math.floor(currentFrame / columns) * spreadSheetHeight;
 
     ctx.drawImage(
-      sprite.resource.image,
+      sprite.resource,
       frameCoordX,
       frameCoordY, // Top Y corner of frame
       spreadSheetWidth, //How much to crop from the sprite sheet (X)

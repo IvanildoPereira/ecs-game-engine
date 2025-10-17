@@ -1,11 +1,14 @@
-import ECS from "../../ecs/ECS";
+import ECS from "../../lib/ecs/ECS";
 import { GameEngine } from "../../lib/GameEngine";
 import { Scene } from "../../lib/Scene";
-import { Hero } from "../Entities/Hero/Hero";
 import { loadLevel } from "../loadLevel";
 import { AnimationSystem } from "../System/AnimationSystem";
 import { CameraMovementSystem } from "../System/CameraMovementSystem";
+import CharacterStateSytem from "../System/CharacterStateSytem";
+import { ColliderDebuggerSystem } from "../System/ColliderDebuggerSystem";
+import CollisionSystem from "../System/CollisionSystem";
 import { KeyboardControlSystem } from "../System/KeyboardControlSystem";
+import PhysicsSystem from "../System/PhysicsSystem";
 import { SpriteRenderSystem } from "../System/SpriteRenderSystem";
 import { level_config } from "./scripts/level1_config";
 
@@ -19,7 +22,6 @@ export class Level1 extends Scene {
 
     ready() {
         loadLevel(level_config, this.ecs)
-        this.ecs.addEntity(new Hero(0, 'Hero'))
         this.ecs.addSystem(new SpriteRenderSystem())
         this.ecs.addSystem(new KeyboardControlSystem())
         this.ecs.addSystem(new AnimationSystem())
@@ -28,6 +30,10 @@ export class Level1 extends Scene {
             worldWidth: level_config.map_config.width,
             worldHeight: level_config.map_config.height
         }))
+        this.ecs.addSystem(new CharacterStateSytem())
+        this.ecs.addSystem(new CollisionSystem())
+        this.ecs.addSystem(new ColliderDebuggerSystem())
+        this.ecs.addSystem(new PhysicsSystem())
         this.registerAction('w', 'UP')
         this.registerAction('ArrowUp', 'UP')
         this.registerAction('a', 'LEFT')
@@ -44,10 +50,16 @@ export class Level1 extends Scene {
         this.ecs.getSystem(CameraMovementSystem)?.update()
         this.ecs.getSystem(KeyboardControlSystem)
         this.ecs.getSystem(AnimationSystem)?.update(deltaTime)
+        this.ecs.getSystem(CharacterStateSytem)?.update()
+        
+        this.ecs.getSystem(PhysicsSystem)?.update(deltaTime)
+        this.ecs.getSystem(CollisionSystem)?.update()
     }
 
     public render(ctx: CanvasRenderingContext2D): void {
         this.ecs.getSystem(CameraMovementSystem)?.applyTranslation()
+        
         this.ecs.getSystem(SpriteRenderSystem)?.update(ctx)
+        this.ecs.getSystem(ColliderDebuggerSystem)?.update(ctx)
     }
 } 

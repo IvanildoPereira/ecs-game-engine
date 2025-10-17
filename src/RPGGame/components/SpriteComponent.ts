@@ -1,22 +1,13 @@
-import Component from "../../ecs/Component";
-import Vector2 from "../../lib/Vector2";
-
+import Component from "../../lib/ecs/Component";
 interface SpriteConfig {
-    resource: Resource;
-    frameSize?: Vector2;
+    resource?: HTMLImageElement;
     currentFrame?: number;
     sheetColumns?: number;
     sheetRows?: number;
     order?: number;
 }
-
-interface Resource {
-    isLoaded: boolean;
-    image: HTMLImageElement;
-}
-
 export default class SpriteComponent extends Component {
-    public resource: Resource;
+    public resource?: HTMLImageElement;
     public currentFrame: number = 0;
     public sheetColumns: number;
     public sheetRows: number;

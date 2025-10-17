@@ -1,8 +1,5 @@
-import System from "../../ecs/System";
-import AnimationComponent from "../components/AnimationComponent";
-import SpriteComponent from "../components/SpriteComponent";
-import StateComponent from "../components/StateComponent";
-
+import System from "../../lib/ecs/System";
+import { AnimationComponent, SpriteComponent, StateComponent } from "../components/index";
 export class AnimationSystem extends System {
     componentsRequired = new Set<Function>([SpriteComponent, StateComponent, AnimationComponent]);
 

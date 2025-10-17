@@ -1,4 +1,4 @@
-import Component from "../../ecs/Component";
+import Component from "../../lib/ecs/Component";
 
 export type AnimationData = {
   startFrame: number;
@@ -7,16 +7,21 @@ export type AnimationData = {
   loop: boolean;
 };
 
+interface AnimationsConfig{
+  animations: Record<string, AnimationData>, 
+  initial: string
+}
+
 export default class AnimationComponent extends Component {
   animations: Record<string, AnimationData>;
   current: string;
   currentFrame = 0;
   elapsed = 0;
 
-  constructor(animations: Record<string, AnimationData>, initial: string) {
+  constructor(config: AnimationsConfig) {
     super()
-    this.animations = animations;
-    this.current = initial;
+    this.animations = config.animations;
+    this.current = config.initial;
   }
 
   play(name: string) {

@@ -1,6 +1,6 @@
-import Component from "../../ecs/Component";
+import Component from "../../lib/ecs/Component";
 
-export class KeyboardControlledComponent extends Component {
+export default class KeyboardControlledComponent extends Component {
     constructor() { 
         super();
     }

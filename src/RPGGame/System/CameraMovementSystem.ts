@@ -1,7 +1,6 @@
-import System from "../../ecs/System";
+import System from "../../lib/ecs/System";
 import Vector2 from "../../lib/Vector2";
-import CameraFollowComponent from "../components/CameraFollowComponent";
-import TransformComponent from "../components/TransformComponent";
+import { CameraFollowComponent, TransformComponent } from "../components/index";
 
 interface CameraMovementSystemConfigs {
     ctx: CanvasRenderingContext2D;

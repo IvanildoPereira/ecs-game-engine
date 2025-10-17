@@ -38,11 +38,7 @@ export default class Entity {
 
   public getComponent<C extends Component>(constr: ComponentClass<C>): C {
     const component = this._components.get(constr);
-    if (!component) {
-      throw new Error(
-        `Component ${constr.name} not found on Entity ${this._name}`
-      );
-    }
+    if (!component) undefined
     return component as C;
   }
 

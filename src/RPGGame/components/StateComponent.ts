@@ -1,4 +1,4 @@
-import Component from "../../ecs/Component";
+import Component from "../../lib/ecs/Component";
 
 interface StateConfig {
     initialState: string;
