@@ -17,8 +17,41 @@ export interface ILevelConfig {
             order: number;
         }[];
     };
-    entities: { name: string, components: {type: string, config?: any}[] }[]
+    entities: { name: string, components: { type: string, config?: any }[] }[]
 }
+
+const defaultCaracterSpriteConfig = { sheetColumns: 4, sheetRows: 4, currentFrame: 0, order: 2 }
+
+const caracterBasicsComponents = [
+    {
+        type: 'StateComponent',
+        config: { initialState: 'STANDING_DOWN' }
+    },
+    {
+        type: 'BoxColliderComponent',
+        config: { size: { x: 25, y: 20 }, offset: { x: 5, y: 28 }, isTrigger: false }
+    },
+    {
+        type: 'RigidBodyComponent',
+    },
+    {
+        type: 'AnimationComponent',
+        config: {
+            animations: {
+                'WALKING_DOWN': { startFrame: 1, endFrame: 3, frameTime: 250, loop: true },
+                'WALKING_LEFT': { startFrame: 5, endFrame: 7, frameTime: 250, loop: true },
+                'WALKING_RIGHT': { startFrame: 9, endFrame: 11, frameTime: 250, loop: true },
+                'WALKING_UP': { startFrame: 13, endFrame: 15, frameTime: 250, loop: true },
+                'STANDING_DOWN': { startFrame: 0, endFrame: 0, frameTime: 250, loop: false },
+                'STANDING_RIGHT': { startFrame: 8, endFrame: 8, frameTime: 250, loop: false },
+                'STANDING_UP': { startFrame: 12, endFrame: 12, frameTime: 250, loop: false },
+                'STANDING_LEFT': { startFrame: 4, endFrame: 4, frameTime: 250, loop: false }
+            },
+            initialState: 'STANDING_DOWN'
+        }
+    },
+
+]
 
 export const level_config: ILevelConfig = {
     assets: {
@@ -26,6 +59,14 @@ export const level_config: ILevelConfig = {
             {
                 name: 'player',
                 src: 'assets/sprites/heroPlayer.png'
+            },
+            {
+                name: 'npc1',
+                src: 'assets/sprites/npc1.png',
+            },
+            {
+                name: 'npc2',
+                src: 'assets/sprites/npc2.png',
             },
             {
                 name: 'map_sprite',
@@ -62,47 +103,75 @@ export const level_config: ILevelConfig = {
             name: 'player',
             components: [
                 {
+                    type: 'SpriteComponent',
+                    config: { resourceName: 'player', ...defaultCaracterSpriteConfig }
+                },
+                {
                     type: 'TransformComponent',
                     config: { position: { x: 150, y: 500 }, size: { x: 32, y: 48 } }
                 },
                 {
                     type: 'RigidBodyComponent',
-                },
-                {
-                    type: 'BoxColliderComponent',
-                    config: { size: { x: 25, y: 20 }, offset: { x: 5, y: 28 }, isTrigger: false }
-                },
-                {
-                    type: 'SpriteComponent',
-                    config: { resourceName: 'player', sheetColumns: 4, sheetRows: 4, currentFrame: 0, order: 2 }
+                    config: {
+                        mass: 2
+                    }
                 },
                 {
                     type: 'KeyboardControlledComponent',
                 },
                 {
-                    type: 'StateComponent',
-                    config: { initialState: 'STANDING_DOWN' }
+                    type: 'CameraFollowComponent',
                 },
+
+                ...caracterBasicsComponents
+            ]
+        },
+        {
+            name: 'np1',
+            components: [
                 {
-                    type: 'AnimationComponent',
-                    config: {
-                        animations: {
-                            'WALKING_DOWN': { startFrame: 1, endFrame: 3, frameTime: 250, loop: true },
-                            'WALKING_LEFT': { startFrame: 5, endFrame: 7, frameTime: 250, loop: true },
-                            'WALKING_RIGHT': { startFrame: 9, endFrame: 11, frameTime: 250, loop: true },
-                            'WALKING_UP': { startFrame: 13, endFrame: 15, frameTime: 250, loop: true },
-                            'STANDING_DOWN': { startFrame: 0, endFrame: 0, frameTime: 250, loop: false },
-                            'STANDING_RIGHT': { startFrame: 8, endFrame: 8, frameTime: 250, loop: false },
-                            'STANDING_UP': { startFrame: 12, endFrame: 12, frameTime: 250, loop: false },
-                            'STANDING_LEFT': { startFrame: 4, endFrame: 4, frameTime: 250, loop: false }
-                        },
-                        initialState: 'STANDING_DOWN'
+                    type: 'SpriteComponent',
+                    config: { resourceName: 'npc1', ...defaultCaracterSpriteConfig }
+                },
+                { type: 'TransformComponent', config: { position: { x: 400, y: 550 }, size: { x: 32, y: 48 } } },
+                { type: 'FollowComponent', config: { targetId: 'np2' } },
+                {
+                    type: 'CameraFollowComponent',
+                },
+                /*{
+                    type: 'PatrolComponent', config: {
+                        patrolPoints: [{ x: 400, y: 400 }, { x: 450, y: 310 }]
+                    }
+                },*/
+                ...caracterBasicsComponents
+            ]
+        },
+        {
+            name: 'np2',
+            components: [
+                {
+                    type: 'SpriteComponent',
+                    config: { resourceName: 'npc2', ...defaultCaracterSpriteConfig }
+                },
+                { type: 'FleeComponent', config: { targetId: 'np1', fleeRadius: 80 } },
+                {
+                    type: 'WanderComponent', config: {
+                        speed: 5,
+                        circleDistance: 2,  // smaller, proportional to movement
+                        circleRadius: 2,    // tighter wandering
+                        angleChange: 0.2
                     }
                 },
                 {
+                    type: 'TransformComponent',
+                    config: { position: { x: 100, y: 500 }, size: { x: 32, y: 48 } }
+                },
+                {
                     type: 'CameraFollowComponent',
-                }
+                },
+                ...caracterBasicsComponents
             ]
-        }
+        },
+
     ]
 }

@@ -65,4 +65,8 @@ export default class ECS {
         }
         this.entitiesToBeKilled.clear();
     }
+
+    public getAllEntities = () =>{
+        return Array.from(this.entities)
+    }
 }

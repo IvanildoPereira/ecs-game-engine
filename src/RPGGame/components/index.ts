@@ -1,8 +1,15 @@
 export { default as AnimationComponent } from './AnimationComponent';
+export { default as AvoidanceComponent } from './AvoidanceComponent';
 export { default as BoxColliderComponent } from './BoxColliderComponent';
 export { default as CameraFollowComponent } from './CameraFollowComponent';
+export { default as FleeComponent } from './FleeComponent';
+export { default as FollowComponent } from './FollowComponent';
+export { default as IsCollider } from './IsCollider';
 export { default as KeyboardControlledComponent } from './KeyboardControlledComponent';
+export { default as PatrolComponent } from './PatrolComponent';
 export { default as RigidBodyComponent } from './RigidBodyComponent';
+export { default as RaycastComponent } from './RaycastComponent';
 export { default as SpriteComponent } from './SpriteComponent';
 export { default as StateComponent } from './StateComponent';
 export { default as TransformComponent } from './TransformComponent';
+export { default as WanderComponent } from './WanderComponent';

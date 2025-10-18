@@ -1,18 +1,18 @@
 import Entity from "../../lib/ecs/Entity";
 import System from "../../lib/ecs/System";
-import { BoxColliderComponent, TransformComponent, RigidBodyComponent } from "../components/index";
+import { BoxColliderComponent, TransformComponent, RigidBodyComponent, IsCollider } from "../components/index";
 export default class CollisionSystem extends System {
     componentsRequired = new Set<Function>([BoxColliderComponent, TransformComponent]);
 
     update(): void {
         const entities = Array.from(this.getSystemEntities());
         entities.forEach((entityA, index) => {
-            const { transform: transformA, collider: colliderA } = this.getComponents(entityA);
+            const { transform: transformA, collider: colliderA, rigidbody: rigidA } = this.getComponents(entityA);
             const aabbA = colliderA.getAABB(transformA.position);
 
             for (let j = index + 1; j < entities.length; j++) {
                 const entityB = entities[j];
-                const { transform: transformB, collider: colliderB } = this.getComponents(entityB);
+                const { transform: transformB, collider: colliderB, rigidbody: rigidB  } = this.getComponents(entityB);
                 const aabbB = colliderB.getAABB(transformB.position);
 
                 if (this.isOverlapping(aabbA, aabbB)) {

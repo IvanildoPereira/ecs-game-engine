@@ -1,6 +1,7 @@
 import ECS from "../lib/ecs/ECS";
 import { resourceManager } from "../lib/ResourceManager";
-import { AnimationComponent, BoxColliderComponent, CameraFollowComponent, KeyboardControlledComponent, RigidBodyComponent, SpriteComponent, StateComponent, TransformComponent } from "./components/index";
+import Vector2 from "../lib/Vector2";
+import { AnimationComponent, AvoidanceComponent, BoxColliderComponent, CameraFollowComponent, FleeComponent, FollowComponent, KeyboardControlledComponent, PatrolComponent, RaycastComponent, RigidBodyComponent, SpriteComponent, StateComponent, TransformComponent, WanderComponent } from "./components/index";
 import { ILevelConfig } from "./scenes/scripts/level1_config";
 
 const componentClasses: Record<string, any> = {
@@ -12,6 +13,11 @@ const componentClasses: Record<string, any> = {
     StateComponent,
     AnimationComponent,
     CameraFollowComponent,
+    FollowComponent,
+    PatrolComponent,
+    FleeComponent,
+    AvoidanceComponent,
+    WanderComponent
 };
 
 export const loadLevel = async (levelData: ILevelConfig, ecs: ECS) => {
@@ -30,6 +36,7 @@ const loadAssets = async (assets: ILevelConfig['assets'] = {}) => {
 
 const buildEntity = (entity: ILevelConfig['entities'][0], ecs: ECS) => {
     const newEntity = ecs.addEntity()
+    newEntity.name = entity.name
     entity.components.forEach((component) => {
         const ComponentClass = componentClasses[component.type];
         if (!ComponentClass) {
@@ -50,7 +57,7 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS) => 
 
     const image = resourceManager.getImage(spritesheetName);
 
-    if(!image) return;
+    if (!image) return;
 
     const sheetColumns = Math.floor(image.width / tile_size.width);
     const sheetRows = Math.floor(image.height / tile_size.height);
@@ -65,8 +72,8 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS) => 
                 const tileIndex = map.spots[row][col];
                 if (tileIndex === -1) continue; // Skip empty tiles
 
-                const tilePosition = {x: col * tile_size.width, y: row * tile_size.height};
-                const tileSize = {x: tile_size.width, y: tile_size.height}
+                const tilePosition = { x: col * tile_size.width, y: row * tile_size.height };
+                const tileSize = { x: tile_size.width, y: tile_size.height }
 
                 const newTile = ecs.addEntity()
 
@@ -94,12 +101,15 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS) => 
     mergedRects.forEach(rect => {
         const wallEntity = ecs.addEntity();
         wallEntity.addComponent(new TransformComponent({
-            position: {x: rect.x, y: rect.y},
-            size: {x: rect.width, y: rect.height}
+            position: { x: rect.x, y: rect.y },
+            size: { x: rect.width, y: rect.height }
         }));
         wallEntity.addComponent(new BoxColliderComponent({
-            size: {x: rect.width, y: rect.height},
+            size: { x: rect.width, y: rect.height },
             isTrigger: false
+        }));
+        wallEntity.addComponent(new RigidBodyComponent({
+            isStatic: true
         }));
     });
 }

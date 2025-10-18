@@ -1,7 +1,7 @@
 import Component from "./Component";
 
 //type constr<T> = { new(...args: unknown[]): T } 
-type ComponentClass<T extends Component> = new (...args: any[]) => T
+export type ComponentClass<T extends Component> = new (...args: any[]) => T
 
 export default class Entity {
   private _id: number;
@@ -19,6 +19,11 @@ export default class Entity {
   get name() {
     return this._name;
   }
+
+  set name(name: string) {
+    this._name = name;
+  }
+
 
   constructor(id: number, name: string) {
     this._id = id;

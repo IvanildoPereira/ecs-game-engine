@@ -72,6 +72,16 @@ export default class Vector2 {
         return this;
     }
 
+    rotate(angle: number) {
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const nx = this.x * cos - this.y * sin;
+        const ny = this.x * sin + this.y * cos;
+        this.x = nx;
+        this.y = ny;
+        return this;
+    }
+
     // Static helper to sum two vectors without mutating
     static add(a: Vector2, b: Vector2): Vector2 {
         return new Vector2(a.x + b.x, a.y + b.y);
