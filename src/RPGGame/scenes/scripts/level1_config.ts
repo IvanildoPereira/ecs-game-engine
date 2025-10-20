@@ -50,6 +50,8 @@ const caracterBasicsComponents = [
             initialState: 'STANDING_DOWN'
         }
     },
+    { type: 'RaycastComponent' },
+    { type: 'ContextDebugComponent' },
 
 ]
 
@@ -117,13 +119,19 @@ export const level_config: ILevelConfig = {
                     }
                 },
                 {
-                    type: 'KeyboardControlledComponent',
+                    type: 'ControlledCharacterComponent',
                 },
                 {
                     type: 'CameraFollowComponent',
                 },
-
-                ...caracterBasicsComponents
+                ...caracterBasicsComponents,
+                {
+                    type: 'RigidBodyComponent',
+                    config: {
+                        maxSpeed: 100
+                    }
+                },
+                { type: 'AvoidanceComponent', config: { radius: 30, strength: 30 } },
             ]
         },
         {
@@ -134,10 +142,8 @@ export const level_config: ILevelConfig = {
                     config: { resourceName: 'npc1', ...defaultCaracterSpriteConfig }
                 },
                 { type: 'TransformComponent', config: { position: { x: 400, y: 550 }, size: { x: 32, y: 48 } } },
-                { type: 'FollowComponent', config: { targetId: 'np2' } },
-                {
-                    type: 'CameraFollowComponent',
-                },
+                /*{ type: 'FollowComponent', config: { targetId: 'player' } },*/
+                { type: 'AvoidanceComponent', config: { radius: 50, strength: 1 } },
                 /*{
                     type: 'PatrolComponent', config: {
                         patrolPoints: [{ x: 400, y: 400 }, { x: 450, y: 310 }]
@@ -153,21 +159,20 @@ export const level_config: ILevelConfig = {
                     type: 'SpriteComponent',
                     config: { resourceName: 'npc2', ...defaultCaracterSpriteConfig }
                 },
-                { type: 'FleeComponent', config: { targetId: 'np1', fleeRadius: 80 } },
+                /*{ type: 'FleeComponent', config: { targetId: 'np1', fleeRadius: 250 } },*/
+                { type: 'RaycastComponent' },
+                { type: 'AvoidanceComponent', config: {radius: 35, strength: 1}},
                 {
                     type: 'WanderComponent', config: {
-                        speed: 5,
-                        circleDistance: 2,  // smaller, proportional to movement
-                        circleRadius: 2,    // tighter wandering
-                        angleChange: 0.2
+                        speed: 1,
+                        circleDistance: 10,
+                        circleRadius: 15,
+                        angleChange: 0.5
                     }
                 },
                 {
                     type: 'TransformComponent',
-                    config: { position: { x: 100, y: 500 }, size: { x: 32, y: 48 } }
-                },
-                {
-                    type: 'CameraFollowComponent',
+                    config: { position: { x: 400, y: 500 }, size: { x: 32, y: 48 } }
                 },
                 ...caracterBasicsComponents
             ]

@@ -1,7 +1,7 @@
 import ECS from "../lib/ecs/ECS";
 import { resourceManager } from "../lib/ResourceManager";
 import Vector2 from "../lib/Vector2";
-import { AnimationComponent, AvoidanceComponent, BoxColliderComponent, CameraFollowComponent, FleeComponent, FollowComponent, KeyboardControlledComponent, PatrolComponent, RaycastComponent, RigidBodyComponent, SpriteComponent, StateComponent, TransformComponent, WanderComponent } from "./components/index";
+import { AnimationComponent, AvoidanceComponent, BoxColliderComponent, CameraFollowComponent, ContextDebugComponent, ControlledCharacterComponent, FleeComponent, FollowComponent, KeyboardControlledComponent, PatrolComponent, RaycastComponent, RigidBodyComponent, SpriteComponent, StateComponent, TransformComponent, WanderComponent } from "./components/index";
 import { ILevelConfig } from "./scenes/scripts/level1_config";
 
 const componentClasses: Record<string, any> = {
@@ -17,7 +17,10 @@ const componentClasses: Record<string, any> = {
     PatrolComponent,
     FleeComponent,
     AvoidanceComponent,
-    WanderComponent
+    WanderComponent,
+    RaycastComponent,
+    ContextDebugComponent,
+    ControlledCharacterComponent
 };
 
 export const loadLevel = async (levelData: ILevelConfig, ecs: ECS) => {

@@ -3,11 +3,11 @@ import System from "../../lib/ecs/System";
 import { eventBus } from "../../lib/EventBus";
 import { Action } from "../../lib/Inputs/Action";
 import Vector2 from "../../lib/Vector2";
-import { KeyboardControlledComponent, RigidBodyComponent } from "../components/index";
+import { ControlledCharacterComponent, RigidBodyComponent } from "../components/index";
 import { KeyBoardEvent } from "../Events/index";
 
 export class KeyboardControlSystem extends System {
-    componentsRequired = new Set<Function>([KeyboardControlledComponent, RigidBodyComponent]);
+    componentsRequired = new Set<Function>([ControlledCharacterComponent, RigidBodyComponent]);
 
     private directions: Record<string, Vector2> = {
         UP: new Vector2(0, -1),

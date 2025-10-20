@@ -12,6 +12,18 @@ export default class Vector2 {
         return Math.sqrt(this.x * this.x + this.y * this.y);
     }
 
+    static fromAngle(angle: number) {
+        return new Vector2(Math.cos(angle), Math.sin(angle));
+    }
+
+    limit(max: number) {
+        const len = this.length();
+        if (len > max) {
+            this.multiplyScalar(max / len);
+        }
+        return this;
+    }
+
     // Returns a new Vector2 (does NOT modify this)
     clone(): Vector2 {
         return new Vector2(this.x, this.y);
@@ -72,14 +84,12 @@ export default class Vector2 {
         return this;
     }
 
-    rotate(angle: number) {
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        const nx = this.x * cos - this.y * sin;
-        const ny = this.x * sin + this.y * cos;
-        this.x = nx;
-        this.y = ny;
-        return this;
+    rotate(angleRadians: number) {
+        const cos = Math.cos(angleRadians);
+        const sin = Math.sin(angleRadians);
+        const x = this.x * cos - this.y * sin;
+        const y = this.x * sin + this.y * cos;
+        return new Vector2(x, y);
     }
 
     // Static helper to sum two vectors without mutating

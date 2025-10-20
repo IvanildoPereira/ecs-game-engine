@@ -2,8 +2,8 @@ import Component from "../../lib/ecs/Component";
 import Vector2 from "../../lib/Vector2";
 
 type trasformConfigs = {
-    position: {x: number, y: number},
-    size: {x: number, y: number},
+    position: { x: number, y: number },
+    size: { x: number, y: number },
     scale?: number
 }
 
@@ -12,10 +12,14 @@ export default class TransformComponent extends Component {
     public size: Vector2
     public scale: number
 
-    constructor(configs: trasformConfigs) { 
+    constructor(configs: trasformConfigs) {
         super();
         this.position = new Vector2(configs?.position?.x, configs?.position?.y);
         this.size = new Vector2(configs?.size?.x, configs?.size?.y);
         this.scale = configs.scale ?? 1;
+    }
+
+    getCenter(): Vector2 {
+        return this.position.clone().add(new Vector2(this.size.x / 2, this.size.y / 2));
     }
 }

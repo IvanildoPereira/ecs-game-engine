@@ -2,17 +2,18 @@ import Component from "../../lib/ecs/Component";
 import Entity, { ComponentClass } from "../../lib/ecs/Entity";
 import System from "../../lib/ecs/System";
 import Vector2 from "../../lib/Vector2";
-import { AvoidanceComponent, BoxColliderComponent, FleeComponent, FollowComponent, PatrolComponent, WanderComponent, RigidBodyComponent, TransformComponent } from "../components/index";
+import { AvoidanceComponent, FleeComponent, FollowComponent, PatrolComponent, WanderComponent, RigidBodyComponent, TransformComponent, RaycastComponent, ArriveComponent } from "../components/index";
 import { raycast } from "../ultis/raycast";
 
 export default class NPCMovementSystem extends System {
     componentsRequired = new Set([TransformComponent, RigidBodyComponent]);
 
-    private behaviorHandlers: Map<ComponentClass<Component>, (entity: Entity, transform: TransformComponent, rigidbody: RigidBodyComponent, deltaTime: number) => Vector2> = new Map();
+    private behaviorHandlers: Map<ComponentClass<any>, (entity: Entity, transform: TransformComponent, rigidbody: RigidBodyComponent, deltaTime: number) => Vector2> = new Map();
 
     constructor() {
         super();
         // Map behaviors to handlers (return Vector2 steering)
+        this.behaviorHandlers.set(ArriveComponent, this.computeArrive.bind(this));
         this.behaviorHandlers.set(FleeComponent, this.computeFlee.bind(this));
         this.behaviorHandlers.set(FollowComponent, this.computeFollow.bind(this));
         this.behaviorHandlers.set(PatrolComponent, this.computePatrol.bind(this));
@@ -32,13 +33,16 @@ export default class NPCMovementSystem extends System {
             for (const [behavior, handler] of this.behaviorHandlers) {
                 if (entity.hasComponent(behavior)) {
                     const force = handler(entity, transform, rigidbody, deltaTime);
-                    steering = steering.add(force);
+                    const weight = entity.getComponent(behavior).weight ?? 1;
+                    steering = steering.add(force.multiplyScalar(weight));
                 }
             }
 
             // Apply final steering
             if (steering.length() > 0) {
                 rigidbody.velocity = steering.normalize().multiplyScalar(rigidbody.maxSpeed);
+            }else{
+                rigidbody.velocity.zero()
             }
         }
     }
@@ -50,6 +54,27 @@ export default class NPCMovementSystem extends System {
     }
 
     // --- Behavior Computation (return Vector2) ---
+
+    private computeArrive(entity: Entity, transform: TransformComponent, rigidbody: RigidBodyComponent, deltaTime: number): Vector2 {
+        const arrive = entity.getComponent(ArriveComponent);
+        const target = arrive.target;
+        if (!target) return new Vector2(0, 0);
+
+        const toTarget = arrive.target.clone().subtract(transform.position);
+        const distance = toTarget.length();
+
+        // Check if arrived
+        if (distance < arrive.arriveRadius) {
+            arrive.arrived = true;
+            return new Vector2(0, 0); // stop moving
+        } 
+
+        arrive.arrived = false;
+
+        return toTarget
+            .normalize()
+            .multiplyScalar(rigidbody.maxSpeed);
+    }
 
     private computeFollow(entity: Entity, transform: TransformComponent, rigidbody: RigidBodyComponent, deltaTime: number): Vector2 {
         const follow = entity.getComponent(FollowComponent);
@@ -108,45 +133,56 @@ export default class NPCMovementSystem extends System {
     private computeAvoidance(entity: Entity, transform: TransformComponent, rigidbody: RigidBodyComponent, deltaTime: number): Vector2 {
         const avoidance = entity.getComponent(AvoidanceComponent);
         if (!avoidance) return new Vector2(0, 0);
+        const raycastComponent = entity.getComponent(RaycastComponent);
 
-        const position = transform.position.clone();
+        // Use velocity direction as forward vector
         const velocity = rigidbody.velocity.clone();
-        if (velocity.length() === 0) return new Vector2(0, 0);
+        const speed = velocity.length();
 
-        const rayDistance = Math.max(avoidance.radius ?? 100, velocity.length() * 2);
-        const avoidStrength = avoidance.strength ?? 1;
+        // If entity is stationary, no avoidance
+        if (speed < 0.001) return new Vector2(0, 0);
 
-        const forward = velocity.normalize();
-        const rayAngles = [-Math.PI / 4, -Math.PI / 6, 0, Math.PI / 6, Math.PI / 4];
+        const origin = transform.position.clone().add(new Vector2(transform.size.x / 2, transform.size.y / 2));
+        const maxDistance = avoidance.radius;
 
+        const entitiesToCollider = Array.from(this.getSystemEntities()).filter((e) => e !== entity)
+
+        const rayAngles = [0, Math.PI / 6, -Math.PI / 6];
         let avoidanceForce = new Vector2(0, 0);
 
-        for (const other of this.getSystemEntities()) {
-            if (other === entity) continue;
+        let closestHit = null;
+        let minDist = Infinity
 
-            const otherCollider = other.getComponent(BoxColliderComponent);
-            const otherTransform = other.getComponent(TransformComponent);
-            if (!otherCollider || !otherTransform) continue;
+        raycastComponent.rays = []
 
-            for (const angle of rayAngles) {
-                const dir = this.rotateVector2(forward, angle);
-                const hit = raycast(position, dir, rayDistance, [other]);
+        for (const angle of rayAngles) {
+            const dir = velocity.clone().rotate(angle);
+            const hit = raycast(origin, dir, maxDistance, entitiesToCollider);
 
-                if (hit && hit.entity === other) {
-                    const away = position.subtract(hit.point!).normalize();
-                    const weight = (rayDistance - hit.distance) / rayDistance;
-                    avoidanceForce = avoidanceForce.add(away.multiplyScalar(weight * avoidStrength));
-                }
+            raycastComponent.addRay({
+                origin,
+                direction: dir,
+                maxDistance: maxDistance,
+                hitInfo: hit
+            })
+
+            if (hit && hit.distance < minDist) {
+                minDist = hit.distance
+                closestHit = hit
             }
         }
 
-        return avoidanceForce;
-    }
+        if (!closestHit) return avoidanceForce
 
-    rotateVector2(v: Vector2, angle: number): Vector2 {
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        return new Vector2(v.x * cos - v.y * sin, v.x * sin + v.y * cos);
+        const away = origin.clone().subtract(closestHit.point).normalize();
+
+        const strength = avoidance.strength * (1 - minDist / maxDistance);
+        avoidanceForce = avoidanceForce.add(
+            away.multiplyScalar(strength)
+        );
+
+        // No obstacle → no avoidance
+        return avoidanceForce;
     }
 }
 

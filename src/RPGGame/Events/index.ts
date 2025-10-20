@@ -4,4 +4,8 @@ class KeyBoardEvent {
    constructor(public action: Action) {}
 }
 
-export { KeyBoardEvent };
+class MouseInputEvent {
+   constructor(public action: Action) {}
+}
+
+export { KeyBoardEvent, MouseInputEvent };

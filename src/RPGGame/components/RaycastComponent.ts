@@ -1,25 +1,33 @@
-import Component from '../../lib/ecs/Component';
-import Vector2 from '../../lib/Vector2';
-import { RaycastHit } from '../ultis/raycast';
+import Component from "../../lib/ecs/Component";
+import Vector2 from "../../lib/Vector2";
+import { RaycastHit } from "../ultis/raycast";
 
-export type RaycastConfig = {
-  origin?: Vector2;
+export type RayConfig = {
+  origin: Vector2;
   direction: Vector2;
   maxDistance: number;
-  hitInfo?: RaycastHit
+  hitInfo?: RaycastHit;
 };
 
 export default class RaycastComponent extends Component {
-  public origin: Vector2;
-  public direction: Vector2;
-  public maxDistance: number;
-  public hitInfo?: RaycastHit
+  public rays: RayConfig[];
 
-  constructor(config: RaycastConfig) {
+  constructor(configs: RayConfig[] = []) {
     super();
-    this.origin = config?.origin ?? new Vector2(0, 0);
-    this.direction = config?.direction ?? new Vector2(0, 0);
-    this.maxDistance = config?.maxDistance ?? 0;
-    this.hitInfo = config?.hitInfo
+    this.rays = configs.map(config => ({
+      origin: config.origin ?? new Vector2(0, 0),
+      direction: config.direction,
+      maxDistance: config.maxDistance,
+      hitInfo: config.hitInfo
+    }));
+  }
+
+  addRay(ray: RayConfig) {
+    this.rays.push({
+      origin: ray.origin ?? new Vector2(0, 0),
+      direction: ray.direction,
+      maxDistance: ray.maxDistance,
+      hitInfo: ray.hitInfo
+    });
   }
 }

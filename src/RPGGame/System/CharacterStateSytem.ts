@@ -16,16 +16,21 @@ export default class CharacterStateSytem extends System {
     }
 
     updateCharacterState(rb: RigidBodyComponent, state: StateComponent) {
-        if (rb.velocity.x > 0) state.changeState("WALKING_RIGHT");
-        else if (rb.velocity.x < 0) state.changeState("WALKING_LEFT");
-        else if (rb.velocity.y > 0) state.changeState("WALKING_DOWN");
-        else if (rb.velocity.y < 0) state.changeState("WALKING_UP");
-        else if (rb.velocity.x === 0 && rb.velocity.y === 0) {
-            // If no movement, set to standing based on last direction
+        const { x, y } = rb.velocity;
+
+        if (x === 0 && y === 0) {
+            // Idle based on last walk direction
             if (state.current.startsWith("WALK")) {
                 const direction = state.current.split("_")[1];
                 state.changeState(`STANDING_${direction}`);
             }
+            return;
         }
+        const angle = Math.atan2(y, x);
+
+        if (angle > -Math.PI / 4 && angle <= Math.PI / 4) state.changeState("WALKING_RIGHT");
+        else if (angle > Math.PI / 4 && angle <= 3 * Math.PI / 4) state.changeState("WALKING_DOWN");
+        else if (angle <= -Math.PI / 4 && angle > -3 * Math.PI / 4) state.changeState("WALKING_UP");
+        else state.changeState("WALKING_LEFT");
     }
 }

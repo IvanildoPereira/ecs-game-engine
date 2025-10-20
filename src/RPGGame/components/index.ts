@@ -1,7 +1,10 @@
+export { default as ArriveComponent } from './ArriveComponent';
 export { default as AnimationComponent } from './AnimationComponent';
 export { default as AvoidanceComponent } from './AvoidanceComponent';
 export { default as BoxColliderComponent } from './BoxColliderComponent';
 export { default as CameraFollowComponent } from './CameraFollowComponent';
+export { default as ContextDebugComponent } from './ContextDebugComponent';
+export { default as ControlledCharacterComponent } from './ControlledCharacterComponent';
 export { default as FleeComponent } from './FleeComponent';
 export { default as FollowComponent } from './FollowComponent';
 export { default as IsCollider } from './IsCollider';

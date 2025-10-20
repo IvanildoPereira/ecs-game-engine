@@ -2,7 +2,8 @@ import { eventBus } from "./EventBus";
 import { Action } from "./Inputs/Action";
 import { KeyboardInput } from "./Inputs/KeyboardInput";
 import { Scene } from "./Scene";
-import { KeyBoardEvent } from "../RPGGame/Events/index";
+import { KeyBoardEvent, MouseInputEvent } from "../RPGGame/Events/index";
+import { MouseInput } from "./Inputs/MouseInput";
 
 interface IGameConfig {
     canvas_id: string,
@@ -38,8 +39,8 @@ export class GameEngine {
         this.canvas = document.querySelector<HTMLCanvasElement>(configs?.canvas_id)! as HTMLCanvasElement;
         this._ctx = this.canvas!.getContext("2d")! as CanvasRenderingContext2D;
 
-        this.canvas.width = configs?.game_width || 800;
-        this.canvas.height = configs?.game_height || 600;
+        this.canvas.width = configs?.game_width || 1000;
+        this.canvas.height = configs?.game_height || 800;
 
         this.lastFrameTime = 0;
         this.accumulatedTime = 0;
@@ -79,6 +80,9 @@ export class GameEngine {
 
             eventBus.emit(KeyBoardEvent, new KeyBoardEvent(new Action(sceneActionName, action.type)))
         });
+        new MouseInput(this.canvas, (action) => {
+            eventBus.emit(MouseInputEvent, new MouseInputEvent(action))
+        })
     }
 
     private render(): void {
