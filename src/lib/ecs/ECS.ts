@@ -25,6 +25,7 @@ export default class ECS {
             else system.removeEntity(entity);
         }
     }
+    
 
     public removeEntityFromSystems(entity: Entity) {
         for (const system of this.systems) {
@@ -68,5 +69,9 @@ export default class ECS {
 
     public getAllEntities = () =>{
         return Array.from(this.entities)
+    }
+
+    public getEntitiesWithRComponents(componentsRequired: any[]) {
+        return this.getAllEntities().filter((entity) => entity.hasAllComponents(componentsRequired))
     }
 }

@@ -2,7 +2,7 @@ import Entity from "../../lib/ecs/Entity";
 import Vector2 from "../../lib/Vector2";
 import { TransformComponent, BoxColliderComponent } from "../components/index";
 
-type RaycastHit = {
+export type RaycastHit = {
   point: Vector2;
   distance: number;
   entity: Entity;

@@ -1,26 +1,25 @@
 import Component from '../../lib/ecs/Component';
 import Vector2 from '../../lib/Vector2';
+import { RaycastHit } from '../ultis/raycast';
 
 export type RaycastConfig = {
-  // Offset from entity position
-  offset?: Vector2;
-  // Direction relative to entity (normalized or not)
+  origin?: Vector2;
   direction: Vector2;
   maxDistance: number;
-  color?: string;
+  hitInfo?: RaycastHit
 };
 
 export default class RaycastComponent extends Component {
-  public offset: Vector2;
+  public origin: Vector2;
   public direction: Vector2;
   public maxDistance: number;
-  public color: string;
+  public hitInfo?: RaycastHit
 
   constructor(config: RaycastConfig) {
     super();
-    this.offset = config.offset ?? new Vector2(0, 0);
-    this.direction = config.direction;
-    this.maxDistance = config.maxDistance;
-    this.color = config.color ?? "yellow";
+    this.origin = config?.origin ?? new Vector2(0, 0);
+    this.direction = config?.direction ?? new Vector2(0, 0);
+    this.maxDistance = config?.maxDistance ?? 0;
+    this.hitInfo = config?.hitInfo
   }
 }
