@@ -8,7 +8,7 @@ export interface WanderConfig {
     weight?: number
 }
 
-export default class WanderComponent extends Component {
+export default class WanderComponent implements Component {
     public speed: number;
     public circleDistance: number;
     public circleRadius: number;
@@ -17,7 +17,6 @@ export default class WanderComponent extends Component {
     public weight: number
 
     constructor(config: WanderConfig) {
-        super();
         this.speed = config.speed;
         this.circleDistance = config.circleDistance ?? 30;
         this.circleRadius = config.circleRadius ?? 10;

@@ -1,7 +1,4 @@
 import Component from "../../lib/ecs/Component";
 
-export default class IsCollider extends Component {
-  constructor() {
-    super();
-  }
+export default class IsCollider implements Component {
 }

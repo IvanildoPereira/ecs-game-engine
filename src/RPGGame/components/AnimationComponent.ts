@@ -12,14 +12,13 @@ interface AnimationsConfig{
   initial: string
 }
 
-export default class AnimationComponent extends Component {
+export default class AnimationComponent implements Component {
   animations: Record<string, AnimationData>;
   current: string;
   currentFrame = 0;
   elapsed = 0;
 
   constructor(config: AnimationsConfig) {
-    super()
     this.animations = config.animations;
     this.current = config.initial;
   }

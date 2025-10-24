@@ -9,7 +9,7 @@ type RigidBodyConfigs = {
     maxSpeed?: number
 }
 
-export default class RigidBodyComponent extends Component {
+export default class RigidBodyComponent implements Component {
     public velocity: Vector2;
     public isStatic: boolean;
     public mass: number;
@@ -17,7 +17,6 @@ export default class RigidBodyComponent extends Component {
     public acceleration: Vector2;
 
     constructor(configs?: RigidBodyConfigs) { 
-        super();
         this.velocity = new Vector2(configs?.velocity?.x, configs?.velocity?.y);
         this.isStatic = configs?.isStatic ?? false;
         this.maxSpeed = configs?.maxSpeed ?? 50;

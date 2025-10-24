@@ -34,7 +34,6 @@ export default class Entity {
   public addComponent(component: Component) {
     // Store component keyed by its constructor
     this._components.set(component.constructor, component);
-    component.entity = this;
   }
 
   public getAllComponents(): Component[] {

@@ -7,10 +7,7 @@ interface IDirections{
     danger: number
 }
 
-export default class ContextDebugComponent extends Component {
+export default class ContextDebugComponent implements Component {
     public directions: IDirections[] = []
     public finalDirection: Vector2 | null = null
-    constructor() {
-        super();
-    }
 }

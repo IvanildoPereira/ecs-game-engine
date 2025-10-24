@@ -7,13 +7,12 @@ type trasformConfigs = {
     scale?: number
 }
 
-export default class TransformComponent extends Component {
+export default class TransformComponent implements Component {
     public position: Vector2;
     public size: Vector2
     public scale: number
 
     constructor(configs: trasformConfigs) {
-        super();
         this.position = new Vector2(configs?.position?.x, configs?.position?.y);
         this.size = new Vector2(configs?.size?.x, configs?.size?.y);
         this.scale = configs.scale ?? 1;

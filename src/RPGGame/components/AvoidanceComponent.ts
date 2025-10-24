@@ -6,13 +6,12 @@ interface AvoidanceComponentConfigs{
     weight?: number
 }
 
-export default class AvoidanceComponent extends Component{
+export default class AvoidanceComponent implements Component{
     public radius: number; // how far to look for obstacles
     public strength: number; // how strongly to steer away
     public weight: number
     
     constructor(configs: AvoidanceComponentConfigs) {
-        super();
         this.radius = configs.radius ?? 1;
         this.strength = configs.strength ?? 1;
         this.weight = configs.weight ?? 2.5

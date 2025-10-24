@@ -5,13 +5,12 @@ interface StateConfig {
     canInterrupt?: boolean;
 }
 
-export default class StateComponent extends Component {
+export default class StateComponent implements Component {
     public current: string;
     public previous: string;
     public canInterrupt: boolean;
 
     constructor({initialState, canInterrupt = true}: StateConfig) {
-        super();
         this.current = initialState;
         this.previous = initialState;
         this.canInterrupt = canInterrupt;

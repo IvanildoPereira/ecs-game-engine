@@ -9,11 +9,10 @@ export type RayConfig = {
   hitInfo?: RaycastHit;
 };
 
-export default class RaycastComponent extends Component {
+export default class RaycastComponent implements Component {
   public rays: RayConfig[];
 
   constructor(configs: RayConfig[] = []) {
-    super();
     this.rays = configs.map(config => ({
       origin: config.origin ?? new Vector2(0, 0),
       direction: config.direction,

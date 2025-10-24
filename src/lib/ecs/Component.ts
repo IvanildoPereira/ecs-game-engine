@@ -1,5 +1,2 @@
-import Entity from "./Entity";
-
-export default abstract class Component{
-    public entity: Entity | null = null;
+export default interface Component{
 }

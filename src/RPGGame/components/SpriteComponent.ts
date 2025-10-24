@@ -6,7 +6,7 @@ interface SpriteConfig {
     sheetRows?: number;
     order?: number;
 }
-export default class SpriteComponent extends Component {
+export default class SpriteComponent implements Component {
     public resource?: HTMLImageElement;
     public currentFrame: number = 0;
     public sheetColumns: number;
@@ -20,7 +20,6 @@ export default class SpriteComponent extends Component {
         currentFrame,
         order = 0,
     }: SpriteConfig) {
-        super()
         this.resource = resource;
         this.currentFrame = currentFrame ?? 0;
         this.sheetColumns = sheetColumns ?? 1;
