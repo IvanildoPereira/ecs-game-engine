@@ -113,25 +113,26 @@ export const level_config: ILevelConfig = {
                     config: { position: { x: 150, y: 500 }, size: { x: 32, y: 48 } }
                 },
                 {
-                    type: 'RigidBodyComponent',
-                    config: {
-                        mass: 2
-                    }
-                },
-                {
                     type: 'ControlledCharacterComponent',
                 },
                 {
                     type: 'CameraFollowComponent',
                 },
                 ...caracterBasicsComponents,
-                {
+                { type: 'AvoidanceComponent', config: { radius: 30, strength: 30 } },
+                 {
                     type: 'RigidBodyComponent',
                     config: {
                         maxSpeed: 100
                     }
                 },
-                { type: 'AvoidanceComponent', config: { radius: 30, strength: 30 } },
+                {
+                    type: 'SensorComponent',
+                    config: {
+                        detectionRange: 250,
+                        requiresLineOfSight: true
+                    }
+                }
             ]
         },
         {
@@ -162,14 +163,14 @@ export const level_config: ILevelConfig = {
                 /*{ type: 'FleeComponent', config: { targetId: 'np1', fleeRadius: 250 } },*/
                 { type: 'RaycastComponent' },
                 { type: 'AvoidanceComponent', config: {radius: 35, strength: 1}},
-                {
+                /*{
                     type: 'WanderComponent', config: {
                         speed: 1,
                         circleDistance: 10,
                         circleRadius: 15,
                         angleChange: 0.5
                     }
-                },
+                }*/
                 {
                     type: 'TransformComponent',
                     config: { position: { x: 400, y: 500 }, size: { x: 32, y: 48 } }

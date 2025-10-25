@@ -227,7 +227,7 @@ export default class ContextSteeringSystem extends System {
 
         const origin = transform.getCenter();
 
-        raycastComponent.rays = []
+        //raycastComponent.rays = []
 
         for (let i = 0; i < directions.length; i++) {
             const dir = directions[i].clone();
@@ -242,14 +242,14 @@ export default class ContextSteeringSystem extends System {
 
                 danger[i] = Math.max(danger[i], weight);
             }
-            if (raycastComponent) {
+            /*if (raycastComponent) {
                 raycastComponent.addRay({
                     origin,
                     direction: dir,
                     maxDistance,
                     hitInfo: hit
                 });
-            }
+            }*/
         }
     }
 }

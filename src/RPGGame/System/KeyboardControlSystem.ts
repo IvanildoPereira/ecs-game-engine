@@ -31,9 +31,9 @@ export class KeyboardControlSystem extends System {
 
         const dir = this.directions[action.name];
 
-        if (!dir) return; // only handle movement directions here
+        if (!dir) return;
 
-        if (action.type === "START") {
+        if (action.type === "START") {   
             rb.velocity.add(dir.clone().multiplyScalar(rb.maxSpeed));
         } else if (action.type === "END") {
             rb.velocity = new Vector2(0, 0);
