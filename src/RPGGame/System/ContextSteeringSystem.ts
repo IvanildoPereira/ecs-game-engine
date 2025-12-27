@@ -13,7 +13,7 @@ import {
     ContextDebugComponent,
     ControlledCharacterComponent,
 } from "../components/index";
-import { raycast } from "../ultis/raycast";
+import { raycast } from "../../lib/raycast";
 
 export default class ContextSteeringSystem extends System {
     componentsRequired = new Set([TransformComponent, RigidBodyComponent]);

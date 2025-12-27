@@ -12,7 +12,7 @@ export { default as KeyboardControlledComponent } from './KeyboardControlledComp
 export { default as PatrolComponent } from './PatrolComponent';
 export { default as RigidBodyComponent } from './RigidBodyComponent';
 export { default as RaycastComponent } from './RaycastComponent';
-export { default as SensorComponent } from './SensorComponent';
+export { default as MultiSensorComponent } from './MultiSensorComponent';
 export { default as SpriteComponent } from './SpriteComponent';
 export { default as StateComponent } from './StateComponent';
 export { default as TransformComponent } from './TransformComponent';

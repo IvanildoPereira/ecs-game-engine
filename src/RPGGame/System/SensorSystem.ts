@@ -2,11 +2,12 @@ import Entity from "../../lib/ecs/Entity";
 import System from "../../lib/ecs/System";
 import SpatialGrid from "../../lib/SpartialGrid";
 import Vector2 from "../../lib/Vector2";
-import { RaycastComponent, RigidBodyComponent, SensorComponent, TransformComponent } from "../components/index";
-import { raycast } from "../ultis/raycast";
+import { MultiSensorComponent, RigidBodyComponent, TransformComponent } from "../components/index";
+import { SensorConfig } from "../components/MultiSensorComponent";
+import { raycast } from "../../lib/raycast";
 
 export default class SensorSystem extends System {
-    componentsRequired = new Set<Function>([SensorComponent]);
+    componentsRequired = new Set<Function>([MultiSensorComponent]);
     private spatialGrid: SpatialGrid;
 
     constructor(spatialGrid: SpatialGrid) {
@@ -18,52 +19,57 @@ export default class SensorSystem extends System {
         const entities = this.getSystemEntities();
 
         for (const entity of entities) {
-            const sensor = entity.getComponent(SensorComponent);
+            const multiSensor = entity.getComponent(MultiSensorComponent);
             const transform = entity.getComponent(TransformComponent);
 
-            if (!sensor || !transform) continue;
+            const maxRange = Array.from(multiSensor.sensors.values())
+                .reduce((max, s) => Math.max(max, s.range), 0);
 
-            sensor.detectedEntities = [];
+            const rectBound = this.createBounds(transform, maxRange);
+            const allNearbyEntities = this.spatialGrid.getNeighborhoods(rectBound, entity);
 
-            const range = sensor.detectionRange;
+            // Loop through every sensor defined on this entity
+            for (const [_, sensor] of multiSensor.sensors) {
+                sensor.detectedEntities = []; // Reset results for this specific sensor
 
-            const rectBound = new TransformComponent({
-                position: new Vector2(
-                    transform.position.x - range,
-                    transform.position.y - range
-                ),
-                size: new Vector2(range * 2, range * 2)
-            });
+                const range = sensor.range;
 
-            const nearbyEntities = this.spatialGrid.getNeighborhoods(rectBound, entity);
+                //Filter and Check
+                for (const other of allNearbyEntities) {
+                    if (other === entity) continue;
 
-            const entitiesToCheck = nearbyEntities.filter(entity => {
-                const rb = entity.getComponent(RigidBodyComponent);
-                return rb && !rb.isStatic;
-            });
+                    if (sensor.filter && !sensor.filter(other)) continue;
 
-            for (const other of entitiesToCheck) {
-                if (other === entity) continue;
+                    const otherTransform = other.getComponent(TransformComponent);
+                    if (!otherTransform) continue;
 
-                const otherTransform = other.getComponent(TransformComponent);
-                if (!otherTransform) continue;
+                    const distance = this.getDistanceIfInRange(transform, otherTransform, range);
+                    if (distance === null) continue;
 
-                const distance = this.getDistanceIfInRange(transform, otherTransform, range);
-                if (distance === null) continue;
+                    // Line of Sight Check
+                    if (sensor.requiresLineOfSight &&
+                        !this.hasLineOfSight(sensor, transform, otherTransform, allNearbyEntities)) {
+                        continue;
+                    }
 
-                if (sensor.filter && !sensor.filter(other)) continue;
+                    sensor.detectedEntities.push({ entity: other, distance });
+                }
 
-                if (!this.hasLineOfSight(sensor, transform, otherTransform, nearbyEntities)) continue;
-
-                sensor.detectedEntities.push({ entity: other, distance });
+                // Sort results by distance so AI always sees the closest one first
+                sensor.detectedEntities.sort((a, b) => a.distance - b.distance);
             }
-
-            sensor.detectedEntities.sort((a, b) => a.distance - b.distance);
         }
     }
 
+    private createBounds(transform: TransformComponent, range: number): TransformComponent {
+        return new TransformComponent({
+            position: new Vector2(transform.position.x - range, transform.position.y - range),
+            size: new Vector2(range * 2, range * 2)
+        });
+    }
+
     private hasLineOfSight(
-        sensor: SensorComponent,
+        sensor: SensorConfig,
         fromTransform: TransformComponent,
         toTransform: TransformComponent,
         staticEntities: Entity[],
@@ -99,7 +105,7 @@ export default class SensorSystem extends System {
         return false;
     }
 
-    private getRaycastPoints(toTransform: TransformComponent){
+    private getRaycastPoints(toTransform: TransformComponent) {
         return [
             new Vector2(
                 toTransform.position.x + toTransform.size.x / 2,

@@ -1,6 +1,6 @@
-import Entity from "../../lib/ecs/Entity";
-import Vector2 from "../../lib/Vector2";
-import { TransformComponent, BoxColliderComponent } from "../components/index";
+import Entity from "./ecs/Entity";
+import Vector2 from "./Vector2";
+import { TransformComponent, BoxColliderComponent } from "../RPGGame/components/index";
 
 export type RaycastHit = {
   point: Vector2;

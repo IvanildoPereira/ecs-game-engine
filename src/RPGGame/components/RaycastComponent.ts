@@ -1,6 +1,6 @@
 import Component from "../../lib/ecs/Component";
 import Vector2 from "../../lib/Vector2";
-import { RaycastHit } from "../ultis/raycast";
+import { RaycastHit } from "../../lib/raycast";
 
 export type RayConfig = {
   origin: Vector2;

@@ -1,3 +1,5 @@
+import Entity from "../../../lib/ecs/Entity";
+import RigidBodyComponent from "../../components/RigidBodyComponent";
 import { aboveWorld, belowWorld, collision, world } from "./level1_mapspot";
 
 export interface ILevelConfig {
@@ -120,18 +122,23 @@ export const level_config: ILevelConfig = {
                 },
                 ...caracterBasicsComponents,
                 { type: 'AvoidanceComponent', config: { radius: 30, strength: 30 } },
-                 {
+                {
                     type: 'RigidBodyComponent',
                     config: {
                         maxSpeed: 100
                     }
                 },
                 {
-                    type: 'SensorComponent',
-                    config: {
-                        detectionRange: 250,
-                        requiresLineOfSight: true
-                    }
+                    type: 'MultiSensorComponent',
+                    config: [{
+                        name: 'npc_sensor',
+                        range: 250,
+                        requiresLineOfSight: true,
+                        filter: (entity: Entity) => {
+                            const rb = entity.getComponent(RigidBodyComponent);
+                            return rb?.isStatic === false;
+                        }
+                    }]
                 }
             ]
         },
@@ -162,7 +169,7 @@ export const level_config: ILevelConfig = {
                 },
                 /*{ type: 'FleeComponent', config: { targetId: 'np1', fleeRadius: 250 } },*/
                 { type: 'RaycastComponent' },
-                { type: 'AvoidanceComponent', config: {radius: 35, strength: 1}},
+                { type: 'AvoidanceComponent', config: { radius: 35, strength: 1 } },
                 /*{
                     type: 'WanderComponent', config: {
                         speed: 1,

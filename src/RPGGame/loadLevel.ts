@@ -1,28 +1,10 @@
 import ECS from "../lib/ecs/ECS";
 import { resourceManager } from "../lib/ResourceManager";
-import Vector2 from "../lib/Vector2";
-import { AnimationComponent, AvoidanceComponent, BoxColliderComponent, CameraFollowComponent, ContextDebugComponent, ControlledCharacterComponent, FleeComponent, FollowComponent, KeyboardControlledComponent, PatrolComponent, RaycastComponent, RigidBodyComponent, SensorComponent, SpriteComponent, StateComponent, TransformComponent, WanderComponent } from "./components/index";
+import * as ComponentList from "./components/index";
 import { ILevelConfig } from "./scenes/scripts/level1_config";
 
 const componentClasses: Record<string, any> = {
-    TransformComponent,
-    RigidBodyComponent,
-    BoxColliderComponent,
-    SpriteComponent,
-    KeyboardControlledComponent,
-    StateComponent,
-    AnimationComponent,
-    CameraFollowComponent,
-    FollowComponent,
-    PatrolComponent,
-    FleeComponent,
-    AvoidanceComponent,
-    WanderComponent,
-    RaycastComponent,
-    ContextDebugComponent,
-    ControlledCharacterComponent,
-    SensorComponent
-
+   ...ComponentList
 };
 
 export const loadLevel = async (levelData: ILevelConfig, ecs: ECS) => {
@@ -82,7 +64,7 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS) => 
 
                 const newTile = ecs.addEntity()
 
-                const sprite = new SpriteComponent({
+                const sprite = new ComponentList.SpriteComponent({
                     resource: image,
                     currentFrame: tileIndex,
                     sheetColumns,
@@ -90,7 +72,7 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS) => 
                     order: map.order,
                 })
 
-                newTile.addComponent(new TransformComponent({
+                newTile.addComponent(new ComponentList.TransformComponent({
                     position: tilePosition,
                     size: tileSize
                 }))
@@ -105,11 +87,11 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS) => 
 
     mergedRects.forEach(rect => {
         const wallEntity = ecs.addEntity();
-        wallEntity.addComponent(new TransformComponent({
+        wallEntity.addComponent(new ComponentList.TransformComponent({
             position: { x: rect.x, y: rect.y },
             size: { x: rect.width, y: rect.height }
         }));
-        wallEntity.addComponent(new BoxColliderComponent({
+        wallEntity.addComponent(new ComponentList.BoxColliderComponent({
             size: { x: rect.width, y: rect.height },
             isTrigger: false
         }));

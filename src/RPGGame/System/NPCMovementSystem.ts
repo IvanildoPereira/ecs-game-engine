@@ -3,7 +3,7 @@ import Entity, { ComponentClass } from "../../lib/ecs/Entity";
 import System from "../../lib/ecs/System";
 import Vector2 from "../../lib/Vector2";
 import { AvoidanceComponent, FleeComponent, FollowComponent, PatrolComponent, WanderComponent, RigidBodyComponent, TransformComponent, RaycastComponent, ArriveComponent } from "../components/index";
-import { raycast } from "../ultis/raycast";
+import { raycast } from "../../lib/raycast";
 
 export default class NPCMovementSystem extends System {
     componentsRequired = new Set([TransformComponent, RigidBodyComponent]);
