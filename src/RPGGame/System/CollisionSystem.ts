@@ -1,7 +1,7 @@
-import Entity from "../../lib/ecs/Entity";
+import { IEntity } from "../../lib/ecs/Entity";
 import System from "../../lib/ecs/System";
 import SpatialGrid from "../../lib/SpartialGrid";
-import { BoxColliderComponent, TransformComponent, RigidBodyComponent, IsCollider } from "../components/index";
+import { BoxColliderComponent, TransformComponent, RigidBodyComponent } from "../components/index";
 export default class CollisionSystem extends System {
     componentsRequired = new Set<Function>([BoxColliderComponent, TransformComponent]);
     private _spartialGrid: SpatialGrid
@@ -43,7 +43,7 @@ export default class CollisionSystem extends System {
         );
     }
 
-    private resolveCollision(entityA: Entity, entityB: Entity) {
+    private resolveCollision(entityA: IEntity, entityB: IEntity) {
         const { transform: transformA, collider: colliderA, rigidbody: rigidA } = this.getComponents(entityA);
         const { transform: transformB, collider: colliderB, rigidbody: rigidB } = this.getComponents(entityB);
 
@@ -75,7 +75,7 @@ export default class CollisionSystem extends System {
         }
     }
 
-    private getComponents(entity: Entity) {
+    private getComponents(entity: IEntity) {
         return {
             transform: entity.getComponent(TransformComponent)!,
             collider: entity.getComponent(BoxColliderComponent)!,

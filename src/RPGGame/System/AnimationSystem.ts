@@ -1,4 +1,4 @@
-import System from "../../lib/ecs/System";
+import System, { SystemContext } from "../../lib/ecs/System";
 import { AnimationComponent, SpriteComponent, StateComponent } from "../components/index";
 export class AnimationSystem extends System {
     componentsRequired = new Set<Function>([SpriteComponent, StateComponent, AnimationComponent]);
@@ -7,7 +7,7 @@ export class AnimationSystem extends System {
         super();
     }
 
-    update(timestamp: number): void {
+    update({deltaTimeInMs}: SystemContext): void {
         this.getSystemEntities().forEach((entity) => {
             const sprite = entity.getComponent(SpriteComponent)
             const state = entity.getComponent(StateComponent)
@@ -18,7 +18,7 @@ export class AnimationSystem extends System {
             }
 
             sprite.currentFrame = animation.currentFrame
-            animation.update(timestamp)
+            animation.update(deltaTimeInMs)
         })
     }
 }

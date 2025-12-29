@@ -3,7 +3,17 @@ import Component from "./Component";
 //type constr<T> = { new(...args: unknown[]): T } 
 export type ComponentClass<T extends Component> = new (...args: any[]) => T
 
-export default class Entity {
+export interface IEntity {
+  readonly id: number;
+  name: string,
+  getComponent<C extends Component>(constr: ComponentClass<C>): C
+  getAllComponents(): Component[]
+  hasComponent(cls: Function): boolean;
+  hasComponent<C extends Component>(constr: ComponentClass<C>): boolean
+  hasAllComponents(componentClasses: any[]): boolean
+}
+
+export default class Entity implements IEntity {
   private _id: number;
   private _name: string;
   private _components: Map<Function, Component>;

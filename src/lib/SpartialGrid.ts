@@ -1,5 +1,5 @@
 import TransformComponent from "../RPGGame/components/TransformComponent";
-import Entity from "./ecs/Entity";
+import { IEntity } from "./ecs/Entity";
 
 interface SpatialGridConfig {
   rows: number,
@@ -11,7 +11,7 @@ export default class SpatialGrid {
   private rows: number = 0;
   private columns: number = 0;
   private size: number = 0;
-  private grid: Entity[][][] = [];
+  private grid: IEntity[][][] = [];
 
   constructor(configs?: SpatialGridConfig) {
     configs && this.init(configs);
@@ -42,7 +42,7 @@ export default class SpatialGrid {
     return { startX, startY, endX, endY };
   }
 
-  add(entity: Entity): void {
+  add(entity: IEntity): void {
     const transform = entity.getComponent(TransformComponent);
     if (!transform) {
       console.warn(`Entity ${entity} lacks TransformComponent, skipping add`);
@@ -59,12 +59,12 @@ export default class SpatialGrid {
     }
   }
 
-  update(entity: Entity): void {
+  update(entity: IEntity): void {
     this.remove(entity);
     this.add(entity);
   }
 
-  remove(entity: Entity): void {
+  remove(entity: IEntity): void {
     const transform = entity.getComponent(TransformComponent);
     if (!transform) {
       console.warn(`Entity ${entity} lacks TransformComponent, skipping remove`);
@@ -85,11 +85,11 @@ export default class SpatialGrid {
 
   getNeighborhoods(
     rectBound: TransformComponent,
-    excludeEntity?: Entity,
-    filterFn?: (entity: Entity) => boolean
-  ): Entity[] {
+    excludeEntity?: IEntity,
+    filterFn?: (entity: IEntity) => boolean
+  ): IEntity[] {
     const { startX, startY, endX, endY } = this.getCells(rectBound);
-    const entitiesSet = new Set<Entity>();
+    const entitiesSet = new Set<IEntity>();
 
     for (let y = startY; y < endY; y++) {
       for (let x = startX; x < endX; x++) {

@@ -1,4 +1,4 @@
-import Entity from "../../lib/ecs/Entity";
+import { IEntity } from "../../lib/ecs/Entity";
 import System from "../../lib/ecs/System";
 import { eventBus } from "../../lib/EventBus";
 import { Action } from "../../lib/Inputs/Action";
@@ -25,7 +25,7 @@ export class KeyboardControlSystem extends System {
         this.getSystemEntities().forEach((entity) => this.handleAction(entity, action));
     }
 
-    handleAction(entity: Entity, action: Action) {
+    handleAction(entity: IEntity, action: Action) {
         const rb = entity.getComponent(RigidBodyComponent);
         if (!rb || rb.isStatic) return;
 

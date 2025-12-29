@@ -1,5 +1,5 @@
-import Entity from "./Entity"
-import System from "./System"
+import Entity, { IEntity } from "./Entity"
+import System, { SystemContext } from "./System"
 
 export default class ECS {
     // Main state
@@ -11,7 +11,7 @@ export default class ECS {
 
     private entityIdCounter: number = 0;
 
-    public addEntity(entity?: Entity) {
+    public addEntity(entity?: Entity): IEntity {
         const newEntity = entity ? entity : new Entity(Date.now(), 'entity')
         newEntity.setId(this.entityIdCounter++);
         this.entities.add(newEntity);
@@ -19,25 +19,45 @@ export default class ECS {
         return newEntity;
     }
 
-    public AddEntityToSystems(entity: Entity) {
+    private AddEntityToSystems(entity: Entity) {
         for (const system of this.systems) {
             if (system.matches(entity)) system.addEntity(entity);
             else system.removeEntity(entity);
         }
     }
-    
 
-    public removeEntityFromSystems(entity: Entity) {
+    private removeEntityFromSystems(entity: Entity) {
         for (const system of this.systems) {
             system.removeEntity(entity);
         }
     }
 
-    public removeEntity(entity: Entity) {
-        this.entities.delete(entity);
+    public destroyEntity(entity: Entity) {
+        this.entitiesToBeKilled.add(entity)
+    }
+
+    public addComponent(entity: IEntity, component: any){
+        (entity as Entity).addComponent(component);
+        this.refreshEntitySystems(entity)
+    }
+
+    public removeComponent(entity: IEntity, component: any) {
+        (entity as Entity).removeComponent(component);
+        this.refreshEntitySystems(entity)
+    }
+
+    private refreshEntitySystems(entity: IEntity) {
+        for (const system of this.systems) {
+            if (system.matches(entity)) {
+                system.addEntity(entity);
+            } else {
+                system.removeEntity(entity);
+            }
+        }
     }
 
     public addSystem(system: System): void {
+        system.ecs = this
         this.systems.add(system);
     }
 
@@ -67,7 +87,13 @@ export default class ECS {
         this.entitiesToBeKilled.clear();
     }
 
-    public getAllEntities = () =>{
+    public updateSystems(context: SystemContext): void {
+        for (const system of this.systems) {
+            system.update(context);
+        }
+    }
+
+    public getAllEntities = () => {
         return Array.from(this.entities)
     }
 

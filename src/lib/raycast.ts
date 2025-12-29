@@ -1,11 +1,11 @@
-import Entity from "./ecs/Entity";
+import { IEntity } from "./ecs/Entity";
 import Vector2 from "./Vector2";
 import { TransformComponent, BoxColliderComponent } from "../RPGGame/components/index";
 
 export type RaycastHit = {
   point: Vector2;
   distance: number;
-  entity: Entity;
+  entity: IEntity;
 } | null;
 
 /**
@@ -16,7 +16,7 @@ export function raycast(
   origin: Vector2,
   direction: Vector2,
   maxDistance: number,
-  entities: Entity[]
+  entities: IEntity[]
 ): RaycastHit {
   if (direction.length() === 0) return null;
 

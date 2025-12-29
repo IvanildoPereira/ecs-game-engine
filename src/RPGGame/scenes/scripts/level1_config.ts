@@ -1,4 +1,5 @@
-import Entity from "../../../lib/ecs/Entity";
+import { IEntity } from "../../../lib/ecs/Entity";
+import { PredatorBehaviors, PreyBehaviors } from "../../behaviors/index";
 import RigidBodyComponent from "../../components/RigidBodyComponent";
 import { aboveWorld, belowWorld, collision, world } from "./level1_mapspot";
 
@@ -53,8 +54,25 @@ const caracterBasicsComponents = [
         }
     },
     { type: 'RaycastComponent' },
-    { type: 'ContextDebugComponent' },
+]
 
+const npc_stearing_behaviors = [
+    {
+        type: 'FollowComponent',
+        config: {}
+    },
+    {
+        type: 'FleeComponent',
+        config: {}
+    },
+    {
+        type: 'WanderComponent',
+        config: {}
+    },
+    {
+        type: 'AvoidanceComponent',
+        config: {}
+    },
 ]
 
 export const level_config: ILevelConfig = {
@@ -128,18 +146,7 @@ export const level_config: ILevelConfig = {
                         maxSpeed: 100
                     }
                 },
-                {
-                    type: 'MultiSensorComponent',
-                    config: [{
-                        name: 'npc_sensor',
-                        range: 250,
-                        requiresLineOfSight: true,
-                        filter: (entity: Entity) => {
-                            const rb = entity.getComponent(RigidBodyComponent);
-                            return rb?.isStatic === false;
-                        }
-                    }]
-                }
+                
             ]
         },
         {
@@ -149,14 +156,29 @@ export const level_config: ILevelConfig = {
                     type: 'SpriteComponent',
                     config: { resourceName: 'npc1', ...defaultCaracterSpriteConfig }
                 },
-                { type: 'TransformComponent', config: { position: { x: 400, y: 550 }, size: { x: 32, y: 48 } } },
-                /*{ type: 'FollowComponent', config: { targetId: 'player' } },*/
-                { type: 'AvoidanceComponent', config: { radius: 50, strength: 1 } },
-                /*{
-                    type: 'PatrolComponent', config: {
-                        patrolPoints: [{ x: 400, y: 400 }, { x: 450, y: 310 }]
+                { type: 'TransformComponent', config: { position: { x: 600, y: 400 }, size: { x: 32, y: 48 } } },
+                {
+                    type: 'MultiSensorComponent',
+                    config: [{
+                        name: 'npc_sensor',
+                        range: 250,
+                        requiresLineOfSight: true,
+                        filter: (entity: IEntity) => {
+                            const rb = entity.getComponent(RigidBodyComponent);
+                            return rb?.isStatic === false;
+                        }
+                    }]
+                },
+                {
+                    type: 'HungerComponent'
+                },
+                {
+                    type: 'UtilityAIComponent',
+                    config: {
+                        behaviors: PredatorBehaviors
                     }
-                },*/
+                },
+                ...npc_stearing_behaviors,
                 ...caracterBasicsComponents
             ]
         },
@@ -167,21 +189,29 @@ export const level_config: ILevelConfig = {
                     type: 'SpriteComponent',
                     config: { resourceName: 'npc2', ...defaultCaracterSpriteConfig }
                 },
-                /*{ type: 'FleeComponent', config: { targetId: 'np1', fleeRadius: 250 } },*/
-                { type: 'RaycastComponent' },
-                { type: 'AvoidanceComponent', config: { radius: 35, strength: 1 } },
-                /*{
-                    type: 'WanderComponent', config: {
-                        speed: 1,
-                        circleDistance: 10,
-                        circleRadius: 15,
-                        angleChange: 0.5
-                    }
-                }*/
                 {
                     type: 'TransformComponent',
                     config: { position: { x: 400, y: 500 }, size: { x: 32, y: 48 } }
                 },
+                {
+                    type: 'MultiSensorComponent',
+                    config: [{
+                        name: 'npc_sensor',
+                        range: 100,
+                        requiresLineOfSight: true,
+                        filter: (entity: IEntity) => {
+                            const rb = entity.getComponent(RigidBodyComponent);
+                            return rb?.isStatic === false;
+                        }
+                    }]
+                },
+                {
+                    type: 'UtilityAIComponent',
+                    config: {
+                        behaviors: PreyBehaviors
+                    }
+                },
+                ...npc_stearing_behaviors,
                 ...caracterBasicsComponents
             ]
         },

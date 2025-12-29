@@ -1,14 +1,14 @@
 import Component from "../../lib/ecs/Component";
 
 interface FleeComponentConfig{
-    targetId: string,
+    targetId?: string,
     speed?: number,
     fleeRadius?: number
     weight?: number
 }
 
 export default class FleeComponent implements Component {
-    public targetId: string;
+    public targetId?: string;
     public speed: number;
     public fleeRadius: number;
     public weight: number

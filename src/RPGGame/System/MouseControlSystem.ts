@@ -2,7 +2,7 @@ import System from "../../lib/ecs/System";
 import { eventBus } from "../../lib/EventBus";
 import { Action } from "../../lib/Inputs/Action";
 import Vector2 from "../../lib/Vector2";
-import { ArriveComponent, TransformComponent } from "../components/index";
+import { ArriveComponent, RigidBodyComponent, TransformComponent } from "../components/index";
 import { ControlledCharacterComponent } from "../components/index";
 import { MouseInputEvent } from "../Events/index";
 
@@ -32,7 +32,7 @@ export class MouseControlSystem extends System {
                     coordinates.x - entityCenter.x + transform.position.x,
                     coordinates.y - entityCenter.y + transform.position.y
                 );
-                entity.addComponent(new ArriveComponent({
+                this.ecs.addComponent(entity, new ArriveComponent({
                     target: {
                         x: targetPos.x,
                         y: targetPos.y
@@ -49,5 +49,15 @@ export class MouseControlSystem extends System {
         return new Vector2(worldX, worldY);
     }
 
-    update(): void { }
+    update(): void {
+        const entities = this.getSystemEntities()
+        for (const entity of entities) {
+            const arrivedComponent = entity.getComponent(ArriveComponent);
+            if(!arrivedComponent) continue;
+            if(arrivedComponent.arrived){
+                arrivedComponent.arrived && this.ecs.removeComponent(entity, ArriveComponent)
+                entity.getComponent(RigidBodyComponent).velocity.zero()
+            }  
+        }
+    }
 }

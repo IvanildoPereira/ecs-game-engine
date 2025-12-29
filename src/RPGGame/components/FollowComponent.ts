@@ -1,13 +1,13 @@
 import Component from "../../lib/ecs/Component";
 
 interface FollowComponentConfigs{
-    targetId: string;
+    targetId?: string;
     speed?: number
     weight?: number
 }
 
 export default class FollowComponent implements Component {
-    public targetId: string;
+    public targetId?: string;
     public speed: number;
     public weight: number
 

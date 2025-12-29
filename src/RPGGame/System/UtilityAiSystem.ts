@@ -1,32 +1,37 @@
-import System from "../../lib/ecs/System";
+import System, { SystemContext } from "../../lib/ecs/System";
 import { Behavior, UtilityAIComponent, UtiltiyAIArgs } from "../../lib/UtilityAi/index";
 
 export default class UtilityAiSystem extends System {
     componentsRequired = new Set<Function>([UtilityAIComponent]);
 
-    update(dt: number): void {
+    public update({}: SystemContext): void {
         const entities = this.getSystemEntities()
-        for (const entity of entities){
+        for (const entity of entities) {
             const ai = entity.getComponent(UtilityAIComponent);
             if (!ai) continue;
-
             const now = Date.now();
             
+            ai.currentBehavior?.action({entity})
+
             if (ai.lastEvaluationTime &&
                 now - ai.lastEvaluationTime < (ai.evaluationInterval ?? 100)) {
                 continue;
             }
 
-            const scores = ai.behaviors.map(behavior => ({
-                behavior,
-                score: this.scoreBehavior(behavior, { entity })
-            }));
+            if (ai.behaviors.length === 0) {
+                continue;
+            }
+
+            const scores = ai.behaviors.map(behavior => {
+                const s = this.scoreBehavior(behavior, { entity });
+                ai.lastScores.set(behavior.name, s);
+                return { behavior, score: s };
+            });
 
             const best = scores.reduce((a, b) => a.score > b.score ? a : b);
 
             if (best.score > 0.1) {
-                ai.currentBehavior = best.behavior;
-                best.behavior.action({ entity });
+                ai.currentBehavior = best.behavior;   
             }
 
             ai.lastEvaluationTime = now;

@@ -1,8 +1,8 @@
 import Component from "../ecs/Component";
-import Entity from "../ecs/Entity";
+import { IEntity } from "../ecs/Entity";
 
 export interface UtiltiyAIArgs{
-    entity: Entity
+    entity: IEntity
 }
 
 export interface Consideration {
@@ -18,15 +18,20 @@ export interface Behavior {
     action: (args: UtiltiyAIArgs) => void;
 }
 
+interface UtilityAIComponentConfigs{
+    behaviors: Behavior[],
+}
+
 export class UtilityAIComponent implements Component {
-    behaviors: Behavior[] = [];
+    behaviors: Behavior[];
     currentBehavior?: Behavior; 
     cooldown?: number;
+    lastScores: Map<string, number> = new Map();
     lastEvaluationTime?: number
     evaluationInterval?: number
 
-    constructor(behaviors: Behavior[]) {
-        this.behaviors = behaviors;
+    constructor(configs: UtilityAIComponentConfigs) {
+        this.behaviors = configs?.behaviors ?? [];
     }
 }
 

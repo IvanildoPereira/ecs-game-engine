@@ -57,7 +57,7 @@ export class CameraMovementSystem extends System {
         }
     }
 
-    applyTranslation() {
+    render() {
         this.ctx.translate(-this.cameraPosition.x, -this.cameraPosition.y);
     }
 }

@@ -1,10 +1,12 @@
 import ECS from "../lib/ecs/ECS";
 import { resourceManager } from "../lib/ResourceManager";
+import { UtilityAIComponent } from "../lib/UtilityAi/index";
 import * as ComponentList from "./components/index";
 import { ILevelConfig } from "./scenes/scripts/level1_config";
 
 const componentClasses: Record<string, any> = {
-   ...ComponentList
+   ...ComponentList,
+   UtilityAIComponent
 };
 
 export const loadLevel = async (levelData: ILevelConfig, ecs: ECS) => {
@@ -35,7 +37,7 @@ const buildEntity = (entity: ILevelConfig['entities'][0], ecs: ECS) => {
             component.config.resource = resourceManager.getImage(component.config.resourceName);
             delete component.config.resourceName;
         }
-        newEntity.addComponent(new ComponentClass(component.config));
+        ecs.addComponent(newEntity, new ComponentClass(component.config));
     })
 }
 
@@ -72,12 +74,12 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS) => 
                     order: map.order,
                 })
 
-                newTile.addComponent(new ComponentList.TransformComponent({
+                ecs.addComponent(newTile, new ComponentList.TransformComponent({
                     position: tilePosition,
                     size: tileSize
                 }))
 
-                newTile.addComponent(sprite)
+                ecs.addComponent(newTile, sprite)
 
             }
         }
@@ -87,11 +89,11 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS) => 
 
     mergedRects.forEach(rect => {
         const wallEntity = ecs.addEntity();
-        wallEntity.addComponent(new ComponentList.TransformComponent({
+        ecs.addComponent(wallEntity, new ComponentList.TransformComponent({
             position: { x: rect.x, y: rect.y },
             size: { x: rect.width, y: rect.height }
         }));
-        wallEntity.addComponent(new ComponentList.BoxColliderComponent({
+        ecs.addComponent(wallEntity, new ComponentList.BoxColliderComponent({
             size: { x: rect.width, y: rect.height },
             isTrigger: false
         }));

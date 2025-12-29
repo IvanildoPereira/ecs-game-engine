@@ -1,4 +1,4 @@
-import Entity from "../../lib/ecs/Entity";
+import { IEntity } from "../../lib/ecs/Entity";
 import System from "../../lib/ecs/System";
 import SpatialGrid from "../../lib/SpartialGrid";
 import Vector2 from "../../lib/Vector2";
@@ -72,7 +72,7 @@ export default class SensorSystem extends System {
         sensor: SensorConfig,
         fromTransform: TransformComponent,
         toTransform: TransformComponent,
-        staticEntities: Entity[],
+        staticEntities: IEntity[],
     ): boolean {
         if (!sensor.requiresLineOfSight) return true;
 

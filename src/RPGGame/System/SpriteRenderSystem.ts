@@ -1,4 +1,4 @@
-import System from "../../lib/ecs/System";
+import System, { SystemContext } from "../../lib/ecs/System";
 import { SpriteComponent, TransformComponent } from "../components/index";
 export class SpriteRenderSystem extends System {
   componentsRequired = new Set<Function>([SpriteComponent, TransformComponent]);
@@ -7,7 +7,11 @@ export class SpriteRenderSystem extends System {
     super();
   }
 
-  update(ctx: CanvasRenderingContext2D): void {
+  public update(args: SystemContext): void {
+    
+  }
+
+  render(ctx: CanvasRenderingContext2D): void {
     const sortedEntities = [...this.getSystemEntities()].sort((a, b) => {
       const spriteA = a.getComponent(SpriteComponent);
       const spriteB = b.getComponent(SpriteComponent);
@@ -17,12 +21,12 @@ export class SpriteRenderSystem extends System {
     sortedEntities.forEach((entity) => {
       const sprite = entity.getComponent(SpriteComponent)
       const transform = entity.getComponent(TransformComponent)
-      this.render(ctx, sprite, transform)
+      this.drawSprite(ctx, sprite, transform)
     })
   }
 
 
-  render(ctx: CanvasRenderingContext2D, sprite: SpriteComponent, transform: TransformComponent) {
+  drawSprite(ctx: CanvasRenderingContext2D, sprite: SpriteComponent, transform: TransformComponent) {
     if (!sprite.resource) {
       return;
     }
