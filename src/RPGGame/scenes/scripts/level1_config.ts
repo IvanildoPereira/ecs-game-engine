@@ -146,7 +146,8 @@ export const level_config: ILevelConfig = {
                         maxSpeed: 100
                     }
                 },
-                
+               
+
             ]
         },
         {
@@ -159,15 +160,17 @@ export const level_config: ILevelConfig = {
                 { type: 'TransformComponent', config: { position: { x: 600, y: 400 }, size: { x: 32, y: 48 } } },
                 {
                     type: 'MultiSensorComponent',
-                    config: [{
-                        name: 'npc_sensor',
-                        range: 250,
-                        requiresLineOfSight: true,
-                        filter: (entity: IEntity) => {
-                            const rb = entity.getComponent(RigidBodyComponent);
-                            return rb?.isStatic === false;
-                        }
-                    }]
+                    config: [
+                        {
+                            name: 'npc_sensor',
+                            range: 150,
+                            requiresLineOfSight: true,
+                            filter: (entity: IEntity) => {
+                                const rb = entity.getComponent(RigidBodyComponent);
+                                return rb?.isStatic === false;
+                            }
+                        },
+                    ]
                 },
                 {
                     type: 'HungerComponent'
@@ -195,15 +198,17 @@ export const level_config: ILevelConfig = {
                 },
                 {
                     type: 'MultiSensorComponent',
-                    config: [{
-                        name: 'npc_sensor',
-                        range: 100,
-                        requiresLineOfSight: true,
-                        filter: (entity: IEntity) => {
-                            const rb = entity.getComponent(RigidBodyComponent);
-                            return rb?.isStatic === false;
-                        }
-                    }]
+                    config: [
+                        {
+                            name: 'npc_sensor',
+                            range: 150,
+                            requiresLineOfSight: true,
+                            filter: (entity: IEntity) => {
+                                const rb = entity.getComponent(RigidBodyComponent);
+                                return rb?.isStatic === false;
+                            },
+                        },
+                    ]
                 },
                 {
                     type: 'UtilityAIComponent',

@@ -2,12 +2,11 @@ import { IEntity } from "../../lib/ecs/Entity";
 import System from "../../lib/ecs/System";
 import SpatialGrid from "../../lib/SpartialGrid";
 import Vector2 from "../../lib/Vector2";
-import { MultiSensorComponent, RigidBodyComponent, TransformComponent } from "../components/index";
-import { SensorConfig } from "../components/MultiSensorComponent";
+import { BoxColliderComponent, MultiSensorComponent, RigidBodyComponent, TransformComponent } from "../components/index";
 import { raycast } from "../../lib/raycast";
 
 export default class SensorSystem extends System {
-    componentsRequired = new Set<Function>([MultiSensorComponent]);
+    componentsRequired = new Set<Function>([MultiSensorComponent, TransformComponent]);
     private spatialGrid: SpatialGrid;
 
     constructor(spatialGrid: SpatialGrid) {
@@ -21,122 +20,123 @@ export default class SensorSystem extends System {
         for (const entity of entities) {
             const multiSensor = entity.getComponent(MultiSensorComponent);
             const transform = entity.getComponent(TransformComponent);
+            const sensorPos = transform.getCenter();
+            const forward = transform.facing;
 
-            const maxRange = Array.from(multiSensor.sensors.values())
-                .reduce((max, s) => Math.max(max, s.range), 0);
+            // --- STEP 1: Find the absolute maximum range ---
+            let maxRange = this.getMaxSensorRange(multiSensor);
 
+            if (maxRange <= 0) continue;
+
+            // --- STEP 2: Query Spatial Grid ONCE per entity ---
             const rectBound = this.createBounds(transform, maxRange);
-            const allNearbyEntities = this.spatialGrid.getNeighborhoods(rectBound, entity);
+            const allNearby = this.spatialGrid.getNeighborhoods(rectBound, entity);
 
-            // Loop through every sensor defined on this entity
+            const staticBlockers = allNearby.filter(
+                e => e.getComponent(RigidBodyComponent)?.isStatic
+            );
+
+            // --- STEP 3: Process each sensor using the cached neighbors ---
             for (const [_, sensor] of multiSensor.sensors) {
-                sensor.detectedEntities = []; // Reset results for this specific sensor
+                sensor.detectedEntities.length = 0;
+                const rangeSq = sensor.range * sensor.range;
 
-                const range = sensor.range;
-
-                //Filter and Check
-                for (const other of allNearbyEntities) {
+                for (const other of allNearby) {
+                    // Pre-filter: skip self and custom logic
                     if (other === entity) continue;
-
                     if (sensor.filter && !sensor.filter(other)) continue;
 
                     const otherTransform = other.getComponent(TransformComponent);
-                    if (!otherTransform) continue;
+                    const otherBoxCollider = other.getComponent(BoxColliderComponent);
+                    if (!otherTransform || !otherBoxCollider) continue;
+            
+                    //behind-me rejection                    
+                    const toTarget = otherTransform.getCenter().subtract(sensorPos);
+                    if (toTarget.dot(forward) <= 0) continue;
 
-                    const distance = this.getDistanceIfInRange(transform, otherTransform, range);
-                    if (distance === null) continue;
+                    // A. Distance Check (Point-to-AABB)
+                    const distSq = this.getDistanceSqToCollider(sensorPos, otherTransform, otherBoxCollider);
+                    if (distSq === null || distSq > rangeSq) continue;
 
-                    // Line of Sight Check
+                    // B. FOV Check
+                    if (sensor.fovAngle < 360) {
+                        if (!this.isInFOV(sensorPos, forward, otherTransform, sensor.fovAngle)) {
+                            continue;
+                        }
+                    }
+
+                    // C. Line of Sight (Raycast)
+                    const distance = Math.sqrt(distSq);
                     if (sensor.requiresLineOfSight &&
-                        !this.hasLineOfSight(sensor, transform, otherTransform, allNearbyEntities)) {
+                        !this.hasLineOfSight(sensorPos, otherTransform, distance, staticBlockers)) {
                         continue;
                     }
 
                     sensor.detectedEntities.push({ entity: other, distance });
                 }
 
-                // Sort results by distance so AI always sees the closest one first
+                // Sort results to the closest
                 sensor.detectedEntities.sort((a, b) => a.distance - b.distance);
             }
         }
     }
 
-    private createBounds(transform: TransformComponent, range: number): TransformComponent {
-        return new TransformComponent({
+    private getMaxSensorRange(multiSensor: MultiSensorComponent): number {
+        let max = 0;
+        for (const sensor of multiSensor.sensors.values()) {
+            if (sensor.range > max) max = sensor.range;
+        }
+        return max;
+    }
+
+    private getDistanceSqToCollider(
+        origin: Vector2, 
+        targetTansform: TransformComponent, 
+        targetBoxCollider: BoxColliderComponent
+    ): number | null {
+        const aabb = targetBoxCollider.getAABB(targetTansform.position);
+
+        // Find closest point on target's box to the sensor
+        const closestX = Math.max(aabb.minX, Math.min(origin.x, aabb.maxX));
+        const closestY = Math.max(aabb.minY, Math.min(origin.y, aabb.maxY));
+
+        const dx = origin.x - closestX;
+        const dy = origin.y - closestY;
+
+        return (dx * dx) + (dy * dy);
+    }
+
+    private isInFOV(
+        origin: Vector2,
+        forward: Vector2,
+        targetTransform: TransformComponent,
+        fovAngle: number
+    ): boolean {
+        const toTarget = targetTransform
+            .getCenter()
+            .subtract(origin);
+
+        if (toTarget.lengthSq() === 0) return true;
+
+        const dir = toTarget.normalize();
+        const dot = forward.dot(dir);
+        const limit = Math.cos((fovAngle * 0.5) * Math.PI / 180);
+
+        return dot >= limit;
+    }
+
+    private hasLineOfSight(origin: Vector2, targetTransform: TransformComponent, dist: number, blockers: IEntity[]): boolean {
+        const targetCenter = targetTransform.getCenter();
+        const dir = targetCenter.clone().subtract(origin).normalize();
+
+        const hit = raycast(origin, dir, dist, blockers);
+        return !hit || hit.distance >= dist;
+    }
+
+    private createBounds(transform: TransformComponent, range: number): any {
+        return {
             position: new Vector2(transform.position.x - range, transform.position.y - range),
             size: new Vector2(range * 2, range * 2)
-        });
-    }
-
-    private hasLineOfSight(
-        sensor: SensorConfig,
-        fromTransform: TransformComponent,
-        toTransform: TransformComponent,
-        staticEntities: IEntity[],
-    ): boolean {
-        if (!sensor.requiresLineOfSight) return true;
-
-        const fromCenter = new Vector2(
-            fromTransform.position.x + fromTransform.size.x / 2,
-            fromTransform.position.y + fromTransform.size.y / 2
-        );
-
-        const staticEntitiesCollider = staticEntities.filter(entity => {
-            const rb = entity.getComponent(RigidBodyComponent);
-            return !rb || rb.isStatic;
-        });
-
-        const targetPoints = this.getRaycastPoints(toTransform)
-
-        for (const targetPoint of targetPoints) {
-            const direction = targetPoint.clone().subtract(fromCenter).normalize();
-            const rayDistance = fromCenter.distance(targetPoint);
-
-            const hit = raycast(
-                fromCenter,
-                direction,
-                rayDistance,
-                staticEntitiesCollider
-            );
-
-            if (!hit || hit.distance >= rayDistance) return true;
-        }
-
-        return false;
-    }
-
-    private getRaycastPoints(toTransform: TransformComponent) {
-        return [
-            new Vector2(
-                toTransform.position.x + toTransform.size.x / 2,
-                toTransform.position.y + toTransform.size.y / 2
-            ),
-            new Vector2(toTransform.position.x, toTransform.position.y),
-            new Vector2(toTransform.position.x + toTransform.size.x, toTransform.position.y),
-            new Vector2(toTransform.position.x, toTransform.position.y + toTransform.size.y),
-            new Vector2(toTransform.position.x + toTransform.size.x, toTransform.position.y + toTransform.size.y),
-        ];
-    }
-
-    private getDistanceIfInRange(
-        from: TransformComponent,
-        to: TransformComponent,
-        range: number
-    ): number | null {
-        const fromCenterX = from.position.x + from.size.x / 2;
-        const fromCenterY = from.position.y + from.size.y / 2;
-        const toCenterX = to.position.x + to.size.x / 2;
-        const toCenterY = to.position.y + to.size.y / 2;
-
-        // Calculate distance between centers
-        const dx = toCenterX - fromCenterX;
-        const dy = toCenterY - fromCenterY;
-        const distSq = dx * dx + dy * dy;
-        const rangeSq = range * range;
-
-        // Early exit if out of range (avoids sqrt)
-        if (distSq > rangeSq) return null;
-
-        return Math.sqrt(distSq);
+        };
     }
 }

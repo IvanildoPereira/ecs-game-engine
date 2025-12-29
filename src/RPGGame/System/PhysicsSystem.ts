@@ -18,6 +18,10 @@ export default class PhysicsSystem extends System {
         rb.velocity.normalize().multiplyScalar(rb.maxSpeed);
       }
 
+      if (rb.velocity.lengthSq() > 0.0001) {
+        transform.facing = rb.velocity.clone().normalize();
+      }
+
       // Apply velocity to position
       transform.position.add(rb.velocity.clone().multiplyScalar(deltaTime));
 

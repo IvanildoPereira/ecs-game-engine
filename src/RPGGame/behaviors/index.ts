@@ -74,14 +74,14 @@ export const PreyBehaviors: Behavior[] = [
                 name: "Proximity to predactors",
                 score: ({ entity }) => {
                     const foundNpcs = entity?.getComponent(MultiSensorComponent)?.sensors?.get('npc_sensor')?.detectedEntities || []
-                    const target = foundNpcs.find(npc => npc.entity.getComponent(FollowComponent)?.targetId === entity.name);
+                    const target = foundNpcs[0] //foundNpcs.find(npc => npc.entity.getComponent(FollowComponent)?.targetId === entity.name);
                     return target ? 1  : 0;
                 }
             }
         ],
         action: ({ entity }) => {
             const foundNpcs = entity?.getComponent(MultiSensorComponent)?.sensors?.get('npc_sensor')?.detectedEntities || [];
-            const target = foundNpcs.find(npc => npc.entity.getComponent(FollowComponent)?.targetId === entity.name)?.entity;
+            const target = foundNpcs[0]?.entity;
             const fleeComponent = entity?.getComponent(FleeComponent);
 
             if(target){

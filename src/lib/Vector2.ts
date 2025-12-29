@@ -12,6 +12,10 @@ export default class Vector2 {
         return Math.sqrt(this.x * this.x + this.y * this.y);
     }
 
+    lengthSq(): number {
+        return this.x * this.x + this.y * this.y;
+    }
+
     static fromAngle(angle: number) {
         return new Vector2(Math.cos(angle), Math.sin(angle));
     }
