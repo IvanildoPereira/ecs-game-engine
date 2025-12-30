@@ -1,7 +1,7 @@
 import { ComponentClass, IEntity } from "../../lib/ecs/Entity";
 import System from "../../lib/ecs/System";
 import Vector2 from "../../lib/Vector2";
-import { FleeComponent, FollowComponent, PatrolComponent, WanderComponent, RigidBodyComponent, TransformComponent, ArriveComponent } from "../components/index";
+import { FleeComponent, FollowComponent, PatrolComponent, WanderComponent, RigidBodyComponent, TransformComponent, ArriveComponent, AvoidanceComponent, MultiSensorComponent } from "../components/index";
 
 
 interface handlerArgs {
@@ -37,6 +37,10 @@ export default class NPCMovementSystem extends System {
         this.behaviors.set(WanderComponent, {
             handler: this.computeWander.bind(this),
             autoResetWeight: true
+        });
+        this.behaviors.set(AvoidanceComponent, {
+            handler: this.computeAvoidance.bind(this),
+            autoResetWeight: false
         });
     }
 
@@ -156,5 +160,52 @@ export default class NPCMovementSystem extends System {
 
         return circleCenter.add(displacement).normalize().multiplyScalar(wander.speed);
     }
+
+    private computeAvoidance({ entity, transform, rigidbody }: handlerArgs): Vector2 {
+        const avoidance = entity.getComponent(AvoidanceComponent);
+        const multiSensor = entity.getComponent(MultiSensorComponent);
+
+        if (!avoidance || !multiSensor) return new Vector2(0, 0);
+
+        const sensor = multiSensor.sensors.get("avoidance");
+        if (!sensor || sensor.detectedEntities.length === 0) return new Vector2(0, 0);
+
+        let totalAvoidanceForce = new Vector2(0, 0);
+        const currentVelocity = rigidbody.velocity.length() > 0
+            ? rigidbody.velocity.clone().normalize()
+            : transform.facing.clone().normalize();
+
+        // Process ALL nearby obstacles, not just one
+        for (const detected of sensor.detectedEntities) {
+            const otherTransform = detected.entity.getComponent(TransformComponent);
+            if (!otherTransform) continue;
+
+            const toObstacle = otherTransform.position.clone().subtract(transform.position);
+            const distance = detected.distance;
+
+            if (distance < 0.1) continue; // Skip if too close (avoid division issues)
+
+            // Calculate repulsion force - push AWAY from obstacle
+            const repulsionDir = transform.position.clone().subtract(otherTransform.position).normalize();
+
+            // Inverse square falloff - exponential strength as we get closer
+            const distanceRatio = distance / sensor.range;
+            const strength = Math.pow(1 - distanceRatio, 2); // Quadratic falloff
+
+            // Weight obstacles in front more heavily
+            const dotProduct = currentVelocity.dot(toObstacle.normalize());
+            const forwardWeight = dotProduct > 0 ? (1 + dotProduct) : 0.5; // Still avoid things behind, but less
+
+            const avoidForce = repulsionDir.multiplyScalar(strength * forwardWeight);
+            totalAvoidanceForce = totalAvoidanceForce.add(avoidForce);
+        }
+
+        if (totalAvoidanceForce.length() === 0) return new Vector2(0, 0);
+
+        // Return the combined avoidance force
+        const maxForce = avoidance.strength ?? 1.0;
+        return totalAvoidanceForce.normalize().multiplyScalar(rigidbody.maxSpeed * maxForce);
+    }
+
 }
 

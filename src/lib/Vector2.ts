@@ -54,6 +54,12 @@ export default class Vector2 {
         return this;
     }
 
+    divideScalar(s: number): Vector2 {
+        this.x /= s;
+        this.y /= s;
+        return this;
+    }
+
     // Dot product
     dot(v: Vector2): number {
         return this.x * v.x + this.y * v.y;

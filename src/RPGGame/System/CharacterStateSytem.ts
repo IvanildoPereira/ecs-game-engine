@@ -1,7 +1,7 @@
 import System from "../../lib/ecs/System";
-import { RigidBodyComponent, StateComponent } from "../components/index";
+import { RigidBodyComponent, StateComponent, TransformComponent } from "../components/index";
 export default class CharacterStateSytem extends System {
-    componentsRequired = new Set<Function>([StateComponent, RigidBodyComponent]);
+    componentsRequired = new Set<Function>([StateComponent, TransformComponent, RigidBodyComponent]);
 
     constructor() {
         super();
@@ -9,16 +9,17 @@ export default class CharacterStateSytem extends System {
 
     update(): void {
         this.getSystemEntities().forEach((entity) => {
-            const rigidBody = entity.getComponent(RigidBodyComponent)
+            const transform = entity.getComponent(TransformComponent)
             const state = entity.getComponent(StateComponent)
-            this.updateCharacterState(rigidBody, state)
+            const velocity = entity.getComponent(RigidBodyComponent)?.velocity?.length() > 0
+            this.updateCharacterState(transform, state, velocity)
         })
     }
 
-    updateCharacterState(rb: RigidBodyComponent, state: StateComponent) {
-        const { x, y } = rb.velocity;
+    updateCharacterState(transform: TransformComponent, state: StateComponent, isWalking: boolean) {
+        const { x, y } = transform.facing;
 
-        if (x === 0 && y === 0) {
+        if (!isWalking) {
             // Idle based on last walk direction
             if (state.current.startsWith("WALK")) {
                 const direction = state.current.split("_")[1];

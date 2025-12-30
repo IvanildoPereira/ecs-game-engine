@@ -86,7 +86,7 @@ export const PreyBehaviors: Behavior[] = [
 
             if(target){
                 fleeComponent.targetId = target.name
-                fleeComponent.weight = 1
+                fleeComponent.weight = 4
             }
         }
 

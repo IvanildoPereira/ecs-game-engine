@@ -164,11 +164,19 @@ export const level_config: ILevelConfig = {
                         {
                             name: 'npc_sensor',
                             range: 150,
+                            fovAngle: 360,
                             requiresLineOfSight: true,
                             filter: (entity: IEntity) => {
                                 const rb = entity.getComponent(RigidBodyComponent);
                                 return rb?.isStatic === false;
                             }
+                        },
+                        {
+                            name: 'avoidance',
+                            range: 20,
+                            fovAngle: 360,
+                            requiresLineOfSight: false,
+                            filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
                         },
                     ]
                 },
@@ -202,11 +210,19 @@ export const level_config: ILevelConfig = {
                         {
                             name: 'npc_sensor',
                             range: 150,
+                            fovAngle: 360,
                             requiresLineOfSight: true,
                             filter: (entity: IEntity) => {
                                 const rb = entity.getComponent(RigidBodyComponent);
                                 return rb?.isStatic === false;
                             },
+                        },
+                        {
+                            name: 'avoidance',
+                            range: 20,
+                            requiresLineOfSight: false,
+                            fovAngle: 360,
+                            filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
                         },
                     ]
                 },
