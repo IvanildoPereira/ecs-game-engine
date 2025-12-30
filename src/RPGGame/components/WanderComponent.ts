@@ -18,9 +18,9 @@ export default class WanderComponent implements Component {
 
     constructor(config: WanderConfig) {
         this.speed = config.speed ?? 50;
-        this.circleDistance = config.circleDistance ?? 30;
-        this.circleRadius = config.circleRadius ?? 10;
+        this.circleDistance = config.circleDistance ?? 60;
+        this.circleRadius = config.circleRadius ?? 20;
         this.angleChange = config.angleChange ?? 0.5;
-        this.weight = config.weight ?? 0.3
+        this.weight = config.weight ?? 1
     }
 }

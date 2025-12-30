@@ -49,10 +49,8 @@ export default class SensorSystem extends System {
                     const otherTransform = other.getComponent(TransformComponent);
                     const otherBoxCollider = other.getComponent(BoxColliderComponent);
                     if (!otherTransform || !otherBoxCollider) continue;
-            
-                    //behind-me rejection                    
-                    const toTarget = otherTransform.getCenter().subtract(sensorPos);
-                    if (toTarget.dot(forward) <= 0) continue;
+
+
 
                     // A. Distance Check (Point-to-AABB)
                     const distSq = this.getDistanceSqToCollider(sensorPos, otherTransform, otherBoxCollider);
@@ -60,6 +58,10 @@ export default class SensorSystem extends System {
 
                     // B. FOV Check
                     if (sensor.fovAngle < 360) {
+                        //behind-me rejection                    
+                        //const toTarget = otherTransform.getCenter().subtract(sensorPos);
+                        //if (toTarget.dot(forward) <= 0) continue;
+
                         if (!this.isInFOV(sensorPos, forward, otherTransform, sensor.fovAngle)) {
                             continue;
                         }
@@ -90,8 +92,8 @@ export default class SensorSystem extends System {
     }
 
     private getDistanceSqToCollider(
-        origin: Vector2, 
-        targetTansform: TransformComponent, 
+        origin: Vector2,
+        targetTansform: TransformComponent,
         targetBoxCollider: BoxColliderComponent
     ): number | null {
         const aabb = targetBoxCollider.getAABB(targetTansform.position);

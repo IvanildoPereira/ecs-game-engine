@@ -73,6 +73,10 @@ const npc_stearing_behaviors = [
         type: 'AvoidanceComponent',
         config: {}
     },
+    {
+        type: 'ContextDebugComponent',
+        config: {}
+    },
 ]
 
 export const level_config: ILevelConfig = {

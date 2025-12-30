@@ -4,12 +4,13 @@ import { GameEngine } from "../../lib/GameEngine";
 import { Scene } from "../../lib/Scene";
 import SpatialGrid from "../../lib/SpartialGrid";
 import Vector2 from "../../lib/Vector2";
-import { GridDebugger, ColliderDebugger, RaycastDebugger, SensorDebugger, UtilityAIDebugger } from "../Debuggers/index";
+import { GridDebugger, ColliderDebugger, RaycastDebugger, SensorDebugger, UtilityAIDebugger, ContextSteeringDebugger } from "../Debuggers/index";
 import { loadLevel } from "../loadLevel";
 import { AnimationSystem } from "../System/AnimationSystem";
 import { CameraMovementSystem } from "../System/CameraMovementSystem";
 import CharacterStateSytem from "../System/CharacterStateSytem";
 import CollisionSystem from "../System/CollisionSystem";
+import ContextSteeringSystem from "../System/ContextSteeringSystem";
 import { KeyboardControlSystem } from "../System/KeyboardControlSystem";
 import { MouseControlSystem } from "../System/MouseControlSystem";
 import NPCMovementSystem from "../System/NPCMovementSystem";
@@ -76,7 +77,8 @@ export class Level1 extends Scene {
 
         this.ecs.addSystem(new SensorSystem(this.spartialGrid))
         this.ecs.addSystem(new UtilityAiSystem())
-        this.ecs.addSystem(new NPCMovementSystem())
+        //this.ecs.addSystem(new NPCMovementSystem())
+        this.ecs.addSystem(new ContextSteeringSystem())
 
         this.ecs.addSystem(new CollisionSystem(this.spartialGrid))
         this.ecs.addSystem(new PhysicsSystem())
@@ -92,9 +94,9 @@ export class Level1 extends Scene {
             isActive: false
         }))
         debuggerManager.addDebugger(new ColliderDebugger())
-
-        debuggerManager.addDebugger(new SensorDebugger())
-        debuggerManager.addDebugger(new UtilityAIDebugger(true))
+        debuggerManager.addDebugger(new ContextSteeringDebugger())
+        debuggerManager.addDebugger(new SensorDebugger(false))
+        debuggerManager.addDebugger(new UtilityAIDebugger(false))
         debuggerManager.addDebugger(new RaycastDebugger(true))
     }
 
