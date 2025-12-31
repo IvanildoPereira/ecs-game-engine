@@ -2,14 +2,14 @@ import Component from "../../lib/ecs/Component";
 import Vector2 from "../../lib/Vector2";
 
 interface BoxColliderConfigs {
-    size?: {x: number, y: number};       
-    offset?: {x: number, y: number};     
+    size?: { x: number, y: number };
+    offset?: { x: number, y: number };
     isTrigger?: boolean;
 }
 
 export default class BoxColliderComponent implements Component {
-    size: Vector2;       
-    offset: Vector2;     
+    size: Vector2;
+    offset: Vector2;
     isTrigger: boolean;
 
     constructor(configs?: BoxColliderConfigs) {
@@ -25,5 +25,20 @@ export default class BoxColliderComponent implements Component {
             maxX: position.x + this.offset.x + this.size.x,
             maxY: position.y + this.offset.y + this.size.y,
         };
+    }
+
+    closestPoint(
+        point: Vector2,
+        position: Vector2
+    ): Vector2 {
+        const minX = position.x + this.offset.x;
+        const minY = position.y + this.offset.y;
+        const maxX = minX + this.size.x;
+        const maxY = minY + this.size.y;
+
+        return new Vector2(
+            Math.max(minX, Math.min(point.x, maxX)),
+            Math.max(minY, Math.min(point.y, maxY))
+        );
     }
 }

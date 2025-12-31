@@ -26,6 +26,7 @@ export default class CollisionSystem extends System {
                     if (colliderA.isTrigger || colliderB.isTrigger) {
                         console.log(`Trigger between ${entityA.id} and ${entityB.id}`);
                     } else {
+                        //console.log('isColliding')
                         this.resolveCollision(entityA, entityB);
                     }
                 }

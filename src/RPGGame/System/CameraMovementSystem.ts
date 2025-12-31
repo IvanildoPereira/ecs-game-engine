@@ -11,6 +11,7 @@ interface CameraMovementSystemConfigs {
 export class CameraMovementSystem extends System {
     componentsRequired = new Set<Function>([TransformComponent, CameraFollowComponent]);
     cameraPosition = new Vector2(0, 0);
+    zoom: number = 0.5
     worldWidth: number;
     worldHeight: number;
     ctx: CanvasRenderingContext2D;
@@ -33,8 +34,8 @@ export class CameraMovementSystem extends System {
         const targetX = transform.position.x + transform.size.x / 2;
         const targetY = transform.position.y + transform.size.y / 2;
 
-        const camWidth = this.ctx.canvas.width;
-        const camHeight = this.ctx.canvas.height;
+        const camWidth = this.ctx.canvas.width / this.zoom;
+        const camHeight = this.ctx.canvas.height / this.zoom;
 
         // Define camera edges (trigger zones)
         const leftEdge = this.cameraPosition.x + camWidth * 0.25;
@@ -58,6 +59,11 @@ export class CameraMovementSystem extends System {
     }
 
     render() {
-        this.ctx.translate(-this.cameraPosition.x, -this.cameraPosition.y);
+        const { ctx } = this;
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(this.zoom, this.zoom);
+        ctx.translate(-this.cameraPosition.x, -this.cameraPosition.y);
     }
+
 }

@@ -2,11 +2,14 @@ import ECS from "../lib/ecs/ECS";
 import { resourceManager } from "../lib/ResourceManager";
 import { UtilityAIComponent } from "../lib/UtilityAi/index";
 import * as ComponentList from "./components/index";
+import { FleeComponent2, WanderComponent2 } from "./components/steerings";
 import { ILevelConfig } from "./scenes/scripts/level1_config";
 
 const componentClasses: Record<string, any> = {
    ...ComponentList,
-   UtilityAIComponent
+   UtilityAIComponent,
+   WanderComponent2,
+   FleeComponent2
 };
 
 export const loadLevel = async (levelData: ILevelConfig, ecs: ECS) => {

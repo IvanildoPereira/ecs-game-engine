@@ -1,5 +1,6 @@
 import { Behavior } from "../../lib/UtilityAi/index";
 import { FleeComponent, FollowComponent, HungerComponent, MultiSensorComponent, WanderComponent } from "../components/index";
+import { FleeComponent2, WanderComponent2 } from "../components/steerings";
 
 
 export const PredatorBehaviors: Behavior[] = [
@@ -43,7 +44,7 @@ export const PredatorBehaviors: Behavior[] = [
             
             if(target){
                 followComponent.targetId = target.name
-                followComponent.weight = 1
+                followComponent.weight = 5
             }
         }
 
@@ -56,14 +57,14 @@ export const PreyBehaviors: Behavior[] = [
         considerations: [
             {
                 name: "Relax",
-                score: (args) => 0.3,
+                score: (args) => 0.5,
             }
         ],
         action: ({ entity }) =>{
             const wanderComponent = entity?.getComponent(WanderComponent);
 
             if(wanderComponent){
-               wanderComponent.weight = 1
+               wanderComponent.weight = 2.5
             }
         }
     },
@@ -83,10 +84,13 @@ export const PreyBehaviors: Behavior[] = [
             const foundNpcs = entity?.getComponent(MultiSensorComponent)?.sensors?.get('npc_sensor')?.detectedEntities || [];
             const target = foundNpcs[0]?.entity;
             const fleeComponent = entity?.getComponent(FleeComponent);
+             const wanderComponent = entity?.getComponent(WanderComponent);
 
             if(target){
+                fleeComponent.fleeRadius = entity?.getComponent(MultiSensorComponent)?.sensors?.get('npc_sensor')?.range ?? 20
                 fleeComponent.targetId = target.name
-                fleeComponent.weight = 4
+                fleeComponent.weight = 5
+                wanderComponent.weight = 8
             }
         }
 

@@ -13,7 +13,6 @@ import CollisionSystem from "../System/CollisionSystem";
 import ContextSteeringSystem from "../System/ContextSteeringSystem";
 import { KeyboardControlSystem } from "../System/KeyboardControlSystem";
 import { MouseControlSystem } from "../System/MouseControlSystem";
-import NPCMovementSystem from "../System/NPCMovementSystem";
 import PhysicsSystem from "../System/PhysicsSystem";
 import SensorSystem from "../System/SensorSystem";
 import SpatialGridSystem from "../System/SpatialGridSystem";
@@ -77,7 +76,7 @@ export class Level1 extends Scene {
 
         this.ecs.addSystem(new SensorSystem(this.spartialGrid))
         this.ecs.addSystem(new UtilityAiSystem())
-        //this.ecs.addSystem(new NPCMovementSystem())
+        
         this.ecs.addSystem(new ContextSteeringSystem())
 
         this.ecs.addSystem(new CollisionSystem(this.spartialGrid))
@@ -93,11 +92,11 @@ export class Level1 extends Scene {
             rows: (level_config.map_config.height / level_config.map_config.tile_size.width),
             isActive: false
         }))
-        debuggerManager.addDebugger(new ColliderDebugger())
-        debuggerManager.addDebugger(new ContextSteeringDebugger())
+        debuggerManager.addDebugger(new ColliderDebugger(false))
+        debuggerManager.addDebugger(new ContextSteeringDebugger(false))
         debuggerManager.addDebugger(new SensorDebugger(false))
-        debuggerManager.addDebugger(new UtilityAIDebugger(false))
-        debuggerManager.addDebugger(new RaycastDebugger(true))
+        debuggerManager.addDebugger(new UtilityAIDebugger(true))
+        debuggerManager.addDebugger(new RaycastDebugger(false))
     }
 
     private initActions() {

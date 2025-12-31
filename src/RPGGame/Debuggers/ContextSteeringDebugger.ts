@@ -22,7 +22,7 @@ export default class ContextSteeringDebugger extends BaseDebugger {
 
 
             const origin = transform.getCenter();
-            const baseRadius = 40; // The length of the rays
+            const baseRadius = 50; // The length of the rays
 
             // 1. Draw Interest and Danger rays
             for (const data of debug.directions) {

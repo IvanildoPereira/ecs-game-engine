@@ -2,18 +2,15 @@ import Component from "../../lib/ecs/Component";
 
 interface AvoidanceComponentConfigs{
     radius: number;
-    strength?: number
-    weight?: number
+    weight?: number;
 }
 
 export default class AvoidanceComponent implements Component{
-    public radius: number; // how far to look for obstacles
-    public strength: number; // how strongly to steer away
+    public radius: number;
     public weight: number
     
     constructor(configs: AvoidanceComponentConfigs) {
         this.radius = configs.radius ?? 30;
-        this.strength = configs.strength ?? 10;
         this.weight = configs.weight ?? 5
     }
 }

@@ -54,6 +54,10 @@ const caracterBasicsComponents = [
         }
     },
     { type: 'RaycastComponent' },
+      {
+        type: 'ContextDebugComponent',
+        config: {}
+    },
 ]
 
 const npc_stearing_behaviors = [
@@ -71,10 +75,6 @@ const npc_stearing_behaviors = [
     },
     {
         type: 'AvoidanceComponent',
-        config: {}
-    },
-    {
-        type: 'ContextDebugComponent',
         config: {}
     },
 ]
@@ -139,16 +139,25 @@ export const level_config: ILevelConfig = {
                 {
                     type: 'ControlledCharacterComponent',
                 },
-                {
-                    type: 'CameraFollowComponent',
-                },
+              
                 ...caracterBasicsComponents,
-                { type: 'AvoidanceComponent', config: { radius: 30, strength: 30 } },
                 {
                     type: 'RigidBodyComponent',
                     config: {
                         maxSpeed: 100
                     }
+                },
+                {
+                    type: 'MultiSensorComponent',
+                    config: [
+                        {
+                            name: 'avoidance',
+                            range: 30,
+                            requiresLineOfSight: false,
+                            fovAngle: 360,
+                            filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
+                        },
+                    ]
                 },
                
 
@@ -168,7 +177,7 @@ export const level_config: ILevelConfig = {
                         {
                             name: 'npc_sensor',
                             range: 150,
-                            fovAngle: 360,
+                            fovAngle: 150,
                             requiresLineOfSight: true,
                             filter: (entity: IEntity) => {
                                 const rb = entity.getComponent(RigidBodyComponent);
@@ -177,7 +186,7 @@ export const level_config: ILevelConfig = {
                         },
                         {
                             name: 'avoidance',
-                            range: 20,
+                            range: 30,
                             fovAngle: 360,
                             requiresLineOfSight: false,
                             filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
@@ -192,6 +201,9 @@ export const level_config: ILevelConfig = {
                     config: {
                         behaviors: PredatorBehaviors
                     }
+                },
+                  {
+                    type: 'CameraFollowComponent',
                 },
                 ...npc_stearing_behaviors,
                 ...caracterBasicsComponents
@@ -223,7 +235,7 @@ export const level_config: ILevelConfig = {
                         },
                         {
                             name: 'avoidance',
-                            range: 20,
+                            range: 30,
                             requiresLineOfSight: false,
                             fovAngle: 360,
                             filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)

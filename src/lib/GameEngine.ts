@@ -75,6 +75,9 @@ export class GameEngine {
 
     private input(){
         new KeyboardInput((action) => {
+            if(action.name === 'q') {
+                this.stop()
+            }
             const sceneActionName = this.currentScene()?.getActionMap().get(action.name)
             if (!sceneActionName) return;
 

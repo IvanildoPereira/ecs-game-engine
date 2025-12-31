@@ -33,7 +33,10 @@ export default class SensorSystem extends System {
             const allNearby = this.spatialGrid.getNeighborhoods(rectBound, entity);
 
             const staticBlockers = allNearby.filter(
-                e => e.getComponent(RigidBodyComponent)?.isStatic
+                (e) => {
+                    const rigidBody = e.getComponent(RigidBodyComponent)
+                    return !rigidBody || rigidBody.isStatic
+                } 
             );
 
             // --- STEP 3: Process each sensor using the cached neighbors ---
@@ -62,7 +65,7 @@ export default class SensorSystem extends System {
                         //const toTarget = otherTransform.getCenter().subtract(sensorPos);
                         //if (toTarget.dot(forward) <= 0) continue;
 
-                        if (!this.isInFOV(sensorPos, forward, otherTransform, sensor.fovAngle)) {
+                        if (!this.isInFOV(sensorPos, forward, otherTransform, sensor.fovAngle, sensor.fovLimit)) {
                             continue;
                         }
                     }
@@ -96,23 +99,20 @@ export default class SensorSystem extends System {
         targetTansform: TransformComponent,
         targetBoxCollider: BoxColliderComponent
     ): number | null {
-        const aabb = targetBoxCollider.getAABB(targetTansform.position);
+        const closestPoint = targetBoxCollider.closestPoint(
+            origin,
+            targetTansform.position
+        );
 
-        // Find closest point on target's box to the sensor
-        const closestX = Math.max(aabb.minX, Math.min(origin.x, aabb.maxX));
-        const closestY = Math.max(aabb.minY, Math.min(origin.y, aabb.maxY));
-
-        const dx = origin.x - closestX;
-        const dy = origin.y - closestY;
-
-        return (dx * dx) + (dy * dy);
+        return closestPoint.subtract(origin).lengthSq();
     }
 
     private isInFOV(
         origin: Vector2,
         forward: Vector2,
         targetTransform: TransformComponent,
-        fovAngle: number
+        fovAngle: number,
+        fovLimit?: number,
     ): boolean {
         const toTarget = targetTransform
             .getCenter()
@@ -122,7 +122,8 @@ export default class SensorSystem extends System {
 
         const dir = toTarget.normalize();
         const dot = forward.dot(dir);
-        const limit = Math.cos((fovAngle * 0.5) * Math.PI / 180);
+
+        const limit = fovLimit ?? Math.cos((fovAngle * 0.5) * Math.PI / 180);
 
         return dot >= limit;
     }
@@ -136,9 +137,17 @@ export default class SensorSystem extends System {
     }
 
     private createBounds(transform: TransformComponent, range: number): any {
+        const center = transform.getCenter();
+
         return {
-            position: new Vector2(transform.position.x - range, transform.position.y - range),
-            size: new Vector2(range * 2, range * 2)
+            position: new Vector2(
+                center.x - range,
+                center.y - range
+            ),
+            size: new Vector2(
+                range * 2,
+                range * 2
+            )
         };
     }
 }

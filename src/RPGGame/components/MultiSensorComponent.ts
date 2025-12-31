@@ -5,6 +5,7 @@ export interface SensorConfig {
     name: string;
     range: number;
     fovAngle: number;
+    fovLimit?: number,
     requiresLineOfSight: boolean;
     filter?: (entity: IEntity) => boolean;
     detectedEntities: { entity: IEntity, distance: number }[];
@@ -16,14 +17,20 @@ export default class MultiSensorComponent implements Component {
     public sensors: Map<string, sensorInfo> = new Map();
 
     constructor(initialSensors?: SensorConfig[]) {
+        const defaultFovAngle = 120
         initialSensors?.forEach((sensor) => {
             this.sensors.set(sensor.name, {
                 range: sensor.range ?? 100,
-                fovAngle: sensor.fovAngle ?? 120,
+                fovAngle: sensor.fovAngle ?? defaultFovAngle,
                 requiresLineOfSight: sensor.requiresLineOfSight ?? false,
+                fovLimit: this.calcFovLimit(sensor.fovAngle ?? defaultFovAngle),
                 filter: sensor.filter,
                 detectedEntities: []
             });
         })
+    }
+
+    calcFovLimit(fovAngle: number){
+       return Math.cos((fovAngle * 0.5) * Math.PI / 180);
     }
 }
