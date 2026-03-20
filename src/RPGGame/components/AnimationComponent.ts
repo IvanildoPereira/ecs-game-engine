@@ -23,10 +23,15 @@ export default class AnimationComponent implements Component {
     this.current = config.initial;
   }
 
+  get isFinished(): boolean {
+    const anim = this.animations[this.current];
+    return !anim.loop && this.currentFrame === anim.endFrame;
+  }
+
   play(name: string) {
-    if (this.current !== name) {
+    if (this.current !== name && this.animations[name]) {
       this.current = name;
-      this.currentFrame = this.animations[name].startFrame;
+      this.currentFrame = this.animations[name]?.startFrame;
       this.elapsed = 0;
     }
   }

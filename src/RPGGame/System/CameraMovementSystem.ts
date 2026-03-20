@@ -11,7 +11,7 @@ interface CameraMovementSystemConfigs {
 export class CameraMovementSystem extends System {
     componentsRequired = new Set<Function>([TransformComponent, CameraFollowComponent]);
     cameraPosition = new Vector2(0, 0);
-    zoom: number = 0.5
+    zoom: number = 1
     worldWidth: number;
     worldHeight: number;
     ctx: CanvasRenderingContext2D;

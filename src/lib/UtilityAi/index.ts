@@ -1,8 +1,10 @@
 import Component from "../ecs/Component";
+import ECS from "../ecs/ECS";
 import { IEntity } from "../ecs/Entity";
 
 export interface UtiltiyAIArgs{
-    entity: IEntity
+    entity: IEntity,
+    ecs: ECS
 }
 
 export interface Consideration {

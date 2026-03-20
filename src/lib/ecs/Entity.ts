@@ -7,6 +7,9 @@ export interface IEntity {
   readonly id: number;
   name: string,
   getComponent<C extends Component>(constr: ComponentClass<C>): C
+  getComponents<C extends ComponentClass<any>[]>(
+    ...constructors: C
+  ): { [K in keyof C]: C[K] extends ComponentClass<infer T> ? T : never };
   getAllComponents(): Component[]
   hasComponent(cls: Function): boolean;
   hasComponent<C extends Component>(constr: ComponentClass<C>): boolean
@@ -54,6 +57,18 @@ export default class Entity implements IEntity {
     const component = this._components.get(constr);
     if (!component) undefined
     return component as C;
+  }
+
+  public getComponents<C extends ComponentClass<any>[]>(
+    ...constructors: C
+  ): { [K in keyof C]: C[K] extends ComponentClass<infer T> ? T : never } {
+    return constructors.map(constr => {
+      const component = this._components.get(constr);
+      if (!component) {
+        return undefined
+      }
+      return component;
+    }) as any;
   }
 
   public removeComponent<C extends Component>(constr: ComponentClass<C>): void {

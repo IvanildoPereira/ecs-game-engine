@@ -11,7 +11,7 @@ export default class UtilityAiSystem extends System {
             if (!ai) continue;
             const now = Date.now();
             
-            ai.currentBehavior?.action({entity})
+            ai.currentBehavior?.action({entity, ecs: this.ecs})
 
             if (ai.lastEvaluationTime &&
                 now - ai.lastEvaluationTime < (ai.evaluationInterval ?? 100)) {
@@ -23,7 +23,7 @@ export default class UtilityAiSystem extends System {
             }
 
             const scores = ai.behaviors.map(behavior => {
-                const s = this.scoreBehavior(behavior, { entity });
+                const s = this.scoreBehavior(behavior, { entity, ecs: this.ecs });
                 ai.lastScores.set(behavior.name, s);
                 return { behavior, score: s };
             });

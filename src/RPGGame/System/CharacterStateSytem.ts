@@ -1,5 +1,5 @@
 import System from "../../lib/ecs/System";
-import { RigidBodyComponent, StateComponent, TransformComponent } from "../components/index";
+import { IsRunning, RigidBodyComponent, StateComponent, TransformComponent } from "../components/index";
 export default class CharacterStateSytem extends System {
     componentsRequired = new Set<Function>([StateComponent, TransformComponent, RigidBodyComponent]);
 
@@ -9,29 +9,32 @@ export default class CharacterStateSytem extends System {
 
     update(): void {
         this.getSystemEntities().forEach((entity) => {
-            const transform = entity.getComponent(TransformComponent)
-            const state = entity.getComponent(StateComponent)
-            const velocity = entity.getComponent(RigidBodyComponent)?.velocity?.length() > 0
-            this.updateCharacterState(transform, state, velocity)
+            const [ state, transform, rb, isRunning ] = entity.getComponents(
+                StateComponent,
+                TransformComponent,
+                RigidBodyComponent,
+                IsRunning
+            )
+
+            let action = "STANDING";
+            let interruptible = true;
+
+            if (rb.velocity.length() > 0.1) {
+                action = isRunning ? "RUNNING" : "WALKING" ;
+            }
+
+            const dir = this.getDirectionSuffix(transform.facing);
+            const nextStateKey = action === "DIE" ? "DIE" : `${action}_${dir}`;
+
+            state.changeState(nextStateKey, interruptible);
         })
     }
 
-    updateCharacterState(transform: TransformComponent, state: StateComponent, isWalking: boolean) {
-        const { x, y } = transform.facing;
-
-        if (!isWalking) {
-            // Idle based on last walk direction
-            if (state.current.startsWith("WALK")) {
-                const direction = state.current.split("_")[1];
-                state.changeState(`STANDING_${direction}`);
-            }
-            return;
-        }
-        const angle = Math.atan2(y, x);
-
-        if (angle > -Math.PI / 4 && angle <= Math.PI / 4) state.changeState("WALKING_RIGHT");
-        else if (angle > Math.PI / 4 && angle <= 3 * Math.PI / 4) state.changeState("WALKING_DOWN");
-        else if (angle <= -Math.PI / 4 && angle > -3 * Math.PI / 4) state.changeState("WALKING_UP");
-        else state.changeState("WALKING_LEFT");
+    private getDirectionSuffix(facing: {x: number, y: number}): string {
+        const angle = Math.atan2(facing.y, facing.x);
+        if (angle > -Math.PI / 4 && angle <= Math.PI / 4) return "RIGHT";
+        if (angle > Math.PI / 4 && angle <= 3 * Math.PI / 4) return "DOWN";
+        if (angle <= -Math.PI / 4 && angle > -3 * Math.PI / 4) return "UP";
+        return "LEFT";
     }
 }

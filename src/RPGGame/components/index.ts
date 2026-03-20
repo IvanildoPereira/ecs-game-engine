@@ -9,6 +9,7 @@ export { default as FleeComponent } from './FleeComponent';
 export { default as FollowComponent } from './FollowComponent';
 export { default as HungerComponent } from './HungerComponent';
 export { default as IsCollider } from './IsCollider';
+export {default as IsRunning } from './IsRunning';
 export { default as KeyboardControlledComponent } from './KeyboardControlledComponent';
 export { default as PatrolComponent } from './PatrolComponent';
 export { default as RigidBodyComponent } from './RigidBodyComponent';

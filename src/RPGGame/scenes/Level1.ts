@@ -95,7 +95,7 @@ export class Level1 extends Scene {
         debuggerManager.addDebugger(new ColliderDebugger(false))
         debuggerManager.addDebugger(new ContextSteeringDebugger(false))
         debuggerManager.addDebugger(new SensorDebugger(false))
-        debuggerManager.addDebugger(new UtilityAIDebugger(true))
+        debuggerManager.addDebugger(new UtilityAIDebugger(false))
         debuggerManager.addDebugger(new RaycastDebugger(false))
     }
 

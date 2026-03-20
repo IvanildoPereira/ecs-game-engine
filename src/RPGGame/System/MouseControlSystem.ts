@@ -51,6 +51,7 @@ export class MouseControlSystem extends System {
 
     update(): void {
         const entities = this.getSystemEntities()
+        
         for (const entity of entities) {
             const arrivedComponent = entity.getComponent(ArriveComponent);
             if(!arrivedComponent) continue;
