@@ -1,5 +1,6 @@
-import System from "../../lib/ecs/System";
-import { IsRunning, RigidBodyComponent, StateComponent, TransformComponent } from "../components/index";
+import System from "../../lib/engine/ecs/System";
+import DamageComponent from "../components/DamageComponent";
+import { AnimationComponent, IsAttacking, IsRunning, RigidBodyComponent, StateComponent, TransformComponent } from "../components/index";
 export default class CharacterStateSytem extends System {
     componentsRequired = new Set<Function>([StateComponent, TransformComponent, RigidBodyComponent]);
 
@@ -9,12 +10,17 @@ export default class CharacterStateSytem extends System {
 
     update(): void {
         this.getSystemEntities().forEach((entity) => {
-            const [ state, transform, rb, isRunning ] = entity.getComponents(
+            const [ state, transform, rb, animationComponent, isRunning, isAttacking, damageComponent ] = entity.getComponents(
                 StateComponent,
                 TransformComponent,
                 RigidBodyComponent,
-                IsRunning
+                AnimationComponent,
+                IsRunning,
+                IsAttacking,
+                DamageComponent
             )
+
+            const dir = this.getDirectionSuffix(transform.facing);
 
             let action = "STANDING";
             let interruptible = true;
@@ -23,7 +29,13 @@ export default class CharacterStateSytem extends System {
                 action = isRunning ? "RUNNING" : "WALKING" ;
             }
 
-            const dir = this.getDirectionSuffix(transform.facing);
+            if(isAttacking){
+                let hasAnimation = animationComponent.animations[`ATTACKING_${dir}`]
+                action = hasAnimation ? `ATTACKING` : 'RUNNING'
+            }
+
+            if(damageComponent) action = `DAMAGING`
+            
             const nextStateKey = action === "DIE" ? "DIE" : `${action}_${dir}`;
 
             state.changeState(nextStateKey, interruptible);

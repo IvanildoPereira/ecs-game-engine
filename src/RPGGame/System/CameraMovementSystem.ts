@@ -1,5 +1,5 @@
-import System from "../../lib/ecs/System";
-import Vector2 from "../../lib/Vector2";
+import System from "@lib/engine/ecs/System";
+import Vector2 from "@lib/systems/Physics/Vector2";
 import { CameraFollowComponent, TransformComponent } from "../components/index";
 
 interface CameraMovementSystemConfigs {

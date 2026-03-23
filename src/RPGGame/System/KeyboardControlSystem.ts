@@ -1,10 +1,10 @@
-import { IEntity } from "../../lib/ecs/Entity";
-import System from "../../lib/ecs/System";
-import { eventBus } from "../../lib/EventBus";
-import { Action } from "../../lib/Inputs/Action";
-import Vector2 from "../../lib/Vector2";
-import { ControlledCharacterComponent, RigidBodyComponent } from "../components/index";
-import { KeyBoardEvent } from "../Events/index";
+import { IEntity } from "@lib/engine/ecs/Entity";
+import System from "@lib/engine/ecs/System";
+import { eventBus } from "@lib/managers/EventBus";
+import { Action } from "@lib/engine/Inputs/Action";
+import Vector2 from "@lib/systems/Physics/Vector2";
+import { ControlledCharacterComponent, MultiSensorComponent, RigidBodyComponent } from "../components/index";
+import { KeyBoardEvent } from "@lib/engine/Inputs/events";
 
 export class KeyboardControlSystem extends System {
     componentsRequired = new Set<Function>([ControlledCharacterComponent, RigidBodyComponent]);

@@ -1,5 +1,6 @@
-import { GameEngine } from "./lib/GameEngine"
+import { GameEngine } from "./lib/engine/GameEngine"
 import { Level1 } from "./RPGGame/scenes/Level1"
+import '../style.css'
 
 const engine = new GameEngine({
     canvas_id: '#canvas',

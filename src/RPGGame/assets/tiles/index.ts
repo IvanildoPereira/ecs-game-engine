@@ -1,0 +1,1 @@
+export { default as mapSpriteSheet } from './tuxmon-sample.png';

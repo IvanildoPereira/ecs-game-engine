@@ -1,21 +1,15 @@
-export { default as ArriveComponent } from './ArriveComponent';
-export { default as AnimationComponent } from './AnimationComponent';
-export { default as AvoidanceComponent } from './AvoidanceComponent';
-export { default as BoxColliderComponent } from './BoxColliderComponent';
+export * from '@lib/components';
+
+export { default as BiologicalComponent } from './BiologicalComponent';
 export { default as CameraFollowComponent } from './CameraFollowComponent';
-export { default as ContextDebugComponent } from './ContextDebugComponent';
 export { default as ControlledCharacterComponent } from './ControlledCharacterComponent';
-export { default as FleeComponent } from './FleeComponent';
-export { default as FollowComponent } from './FollowComponent';
+export { default as HitboxInfoComponent } from './HitboxInfoComponent';
 export { default as HungerComponent } from './HungerComponent';
+export { default as HealthComponent } from './HealthComponent';
+export { default as IsAttacking } from './IsAttacking';
 export { default as IsCollider } from './IsCollider';
-export {default as IsRunning } from './IsRunning';
+export { default as IsRunning } from './IsRunning';
+export { default as OwnerComponent } from './OwnerComponent';
 export { default as KeyboardControlledComponent } from './KeyboardControlledComponent';
-export { default as PatrolComponent } from './PatrolComponent';
-export { default as RigidBodyComponent } from './RigidBodyComponent';
-export { default as RaycastComponent } from './RaycastComponent';
-export { default as MultiSensorComponent } from './MultiSensorComponent';
-export { default as SpriteComponent } from './SpriteComponent';
-export { default as StateComponent } from './StateComponent';
-export { default as TransformComponent } from './TransformComponent';
-export { default as WanderComponent } from './WanderComponent';
+
+

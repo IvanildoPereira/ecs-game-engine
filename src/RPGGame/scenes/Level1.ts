@@ -1,24 +1,31 @@
-import { debuggerManager } from "../../lib/DebuggerManager/index";
-import ECS from "../../lib/ecs/ECS";
-import { GameEngine } from "../../lib/GameEngine";
-import { Scene } from "../../lib/Scene";
-import SpatialGrid from "../../lib/SpartialGrid";
-import Vector2 from "../../lib/Vector2";
-import { GridDebugger, ColliderDebugger, RaycastDebugger, SensorDebugger, UtilityAIDebugger, ContextSteeringDebugger } from "../Debuggers/index";
-import { loadLevel } from "../loadLevel";
-import { AnimationSystem } from "../System/AnimationSystem";
+import { debuggerManager } from "@lib/managers/DebuggerManager/index";
+import ECS from "@lib/engine/ecs/ECS";
+import { GameEngine } from "@lib/engine/GameEngine";
+import { Scene } from "@lib/engine/Scene";
+import SpatialGrid from "@lib/systems/Physics/SpartialGrid";
+import { GridDebugger, ColliderDebugger, RaycastDebugger, SensorDebugger, UtilityAIDebugger, ContextSteeringDebugger } from "@lib/managers/DebuggerManager/Debuggers/index";
+import { loadLevel } from "../scripts/loadLevel";
+import { AnimationSystem } from "@lib/systems/AnimationSystem";
 import { CameraMovementSystem } from "../System/CameraMovementSystem";
 import CharacterStateSytem from "../System/CharacterStateSytem";
-import CollisionSystem from "../System/CollisionSystem";
-import ContextSteeringSystem from "../System/ContextSteeringSystem";
+import CollisionSystem from "@lib/systems/CollisionSystem";
 import { KeyboardControlSystem } from "../System/KeyboardControlSystem";
-import { MouseControlSystem } from "../System/MouseControlSystem";
-import PhysicsSystem from "../System/PhysicsSystem";
-import SensorSystem from "../System/SensorSystem";
-import SpatialGridSystem from "../System/SpatialGridSystem";
-import { SpriteRenderSystem } from "../System/SpriteRenderSystem";
-import UtilityAiSystem from "../System/UtilityAiSystem";
-import { level_config } from "./scripts/level1_config";
+import PhysicsSystem from "@lib/systems/Physics/PhysicsSystem";
+import SensorSystem from "@lib/systems/SensorSystem";
+import SpatialGridSystem from "@lib/systems/SpatialGridSystem";
+import { SpriteRenderSystem } from "@lib/systems/SpriteRenderSystem";
+import UtilityAiSystem from "@lib/systems/UtilityAi/UtilityAiSystem";
+import { level_config } from "../scripts/level1_config";
+import AttackSystem from "../System/AttackSystem";
+import HitSystem from "../System/HitSystem";
+import DamageSystem from "../System/DamageSystem";
+import ContextSteeringSystem from "@lib/systems/ContextSteering/ContextSteeringSystem";
+import { WanderBehavior } from "@lib/systems/ContextSteering/behaviors/WanderBehavior";
+import { FleeBehavior } from "@lib/systems/ContextSteering/behaviors/FleeBehavior";
+import { SeekBehavior } from "@lib/systems/ContextSteering/behaviors/SeekBehavior";
+import { AvoidanceBehavior } from "@lib/systems/ContextSteering/behaviors/AvoidanceBehavior";
+import { SensorSearcher } from "../adaptables/SensorObsticleSearcher";
+import { SeparationBehavior } from "@lib/systems/ContextSteering/behaviors/SeparationBehavior";
 
 export class Level1 extends Scene {
     private ecs = new ECS()
@@ -66,18 +73,25 @@ export class Level1 extends Scene {
             worldHeight: level_config.map_config.height
         }))
         this.ecs.addSystem(new AnimationSystem())
+        this.ecs.addSystem(new AttackSystem())
+        this.ecs.addSystem(new DamageSystem())
         this.ecs.addSystem(new CharacterStateSytem())
-        this.ecs.addSystem(new SpatialGridSystem(this.spartialGrid))        
+        this.ecs.addSystem(new SpatialGridSystem(this.spartialGrid))
 
         this.ecs.addSystem(new KeyboardControlSystem())
-        this.ecs.addSystem(new MouseControlSystem({
-            cameraPosition: this.ecs.getSystem(CameraMovementSystem)?.cameraPosition ?? new Vector2()
-        }))
+
+        this.ecs.addSystem(new HitSystem())
 
         this.ecs.addSystem(new SensorSystem(this.spartialGrid))
         this.ecs.addSystem(new UtilityAiSystem())
-        
-        this.ecs.addSystem(new ContextSteeringSystem())
+
+        this.ecs.addSystem(new ContextSteeringSystem([
+            { strategy: new WanderBehavior() },
+            { strategy: new FleeBehavior() },
+            { strategy: new SeekBehavior() },
+            { strategy: new SeparationBehavior(new SensorSearcher('avoidance')), autoReset: false },
+            { strategy: new AvoidanceBehavior(new SensorSearcher('separation')), autoReset: false }
+        ]))
 
         this.ecs.addSystem(new CollisionSystem(this.spartialGrid))
         this.ecs.addSystem(new PhysicsSystem())
