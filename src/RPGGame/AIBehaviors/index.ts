@@ -1,5 +1,5 @@
 import { Behavior } from "@lib/systems/UtilityAi/types";
-import { FleeComponent, FollowComponent, MultiSensorComponent, RigidBodyComponent, WanderComponent, HungerComponent, IsRunning, TransformComponent, BiologicalComponent, IsAttacking, HealthComponent } from "../components/index";
+import { FleeComponent, MultiSensorComponent, RigidBodyComponent, WanderComponent, HungerComponent, IsRunning, TransformComponent, BiologicalComponent, IsAttacking, HealthComponent, PursueComponent, EvadeComponent, FollowComponent } from "../components/index";
 
 export const PredatorBehaviors: Behavior[] = [
     {
@@ -12,13 +12,13 @@ export const PredatorBehaviors: Behavior[] = [
             }
         ],
         action: ({ entity, ecs }) => {
-            const [wanderComponent, rigidBody, isRunning] = entity?.getComponents(WanderComponent, RigidBodyComponent, IsRunning);
-            if(isRunning) ecs.removeComponent(entity, IsRunning)
+            const [wanderComponent, rigidBody, isRunning, bio] = entity?.getComponents(WanderComponent, RigidBodyComponent, IsRunning, BiologicalComponent);
+            if (isRunning) ecs.removeComponent(entity, IsRunning)
             ecs.removeComponent(entity, new IsAttacking())
 
             if (wanderComponent) {
-                wanderComponent.weight = 3
-                rigidBody.maxSpeed = 50
+                wanderComponent.weight = 0.5
+                rigidBody.maxSpeed = bio.baseSpeed
             }
         }
     },
@@ -46,8 +46,8 @@ export const PredatorBehaviors: Behavior[] = [
             }
         ],
         action: ({ entity, ecs }) => {
-            const [multiSensor, follow, bio, rb] = entity.getComponents(
-                MultiSensorComponent, FollowComponent, BiologicalComponent, RigidBodyComponent, 
+            const [multiSensor, pursue, bio, rb] = entity.getComponents(
+                MultiSensorComponent, PursueComponent, BiologicalComponent, RigidBodyComponent,
             );
 
             ecs.removeComponent(entity, IsAttacking)
@@ -57,9 +57,9 @@ export const PredatorBehaviors: Behavior[] = [
             )?.entity;
 
             if (target) {
-                follow.targetId = target.name;
-                follow.weight = 5;
-                rb.maxSpeed = bio.maxSpeed; // Use DNA max speed
+                pursue.target = target;
+                pursue.weight = 5;
+                rb.maxSpeed = bio.maxSpeed;
                 ecs.addComponent(entity, new IsRunning());
             }
         }
@@ -70,19 +70,13 @@ export const PredatorBehaviors: Behavior[] = [
             {
                 name: "Is Current Target in Range",
                 score: ({ entity }) => {
-                    const follow = entity.getComponent(FollowComponent);
-                    const vision = entity.getComponent(MultiSensorComponent)?.getSensor('vision');
+                    const pursue = entity.getComponent(PursueComponent);
 
                     // If we aren't following anyone, we can't attack them
-                    if (!follow.targetId) return 0;
-
-                    // Find the specific entity we are following in our vision
-                    const targetEntry = vision?.detectedEntities.find(d => d.entity.name === follow.targetId);
-
-                    if (!targetEntry) return 0;
+                    if (!pursue.target) return 0;
 
                     const dist = entity.getComponent(TransformComponent).getCenter().distance(
-                        targetEntry.entity.getComponent(TransformComponent).getCenter()
+                        pursue.target.getComponent(TransformComponent).getCenter()
                     );
 
                     // Only attack if our CHOSEN target is close (e.g., 25 pixels)
@@ -91,20 +85,19 @@ export const PredatorBehaviors: Behavior[] = [
             }
         ],
         action: ({ entity, ecs }) => {
-            const [sensor, follow] = entity.getComponents(
-                MultiSensorComponent, FollowComponent
+            const [pursue] = entity.getComponents(
+                PursueComponent
             );
 
-            follow.weight = 8;
-            const target = sensor.getSensor('vision')?.detectedEntities.find(d => d.entity.name === follow.targetId)?.entity;
+            pursue.weight = 5
 
-            if(!target) return;
+            const target = pursue.target
 
-            if((target?.getComponent(HealthComponent)?.value ?? 0) <= 0) {
-                follow.targetId = undefined
+            if(target && target?.getComponent(HealthComponent).value <= 0){
+                pursue.target = undefined
             }
 
-            if(target) ecs.addComponent(entity, new IsAttacking())
+            ecs.addComponent(entity, new IsAttacking())
         }
     }
 ];
@@ -123,7 +116,7 @@ export const PreyBehaviors: Behavior[] = [
             if (isRunning) ecs.removeComponent(entity, IsRunning)
 
             if (wanderComponent) {
-                wanderComponent.weight = 0
+                wanderComponent.weight = 0.3
                 rigidBody.maxSpeed = 50
             }
         }
@@ -137,12 +130,12 @@ export const PreyBehaviors: Behavior[] = [
             }
         ],
         action: ({ entity, ecs }) => {
-            const [wanderComponent, rigidBody, isRunning] = entity?.getComponents(WanderComponent, RigidBodyComponent, IsRunning);
+            const [wanderComponent, rigidBody, isRunning, bio] = entity?.getComponents(WanderComponent, RigidBodyComponent, IsRunning, BiologicalComponent);
             if (isRunning) ecs.removeComponent(entity, IsRunning)
 
             if (wanderComponent) {
-                wanderComponent.weight = 2.5
-                rigidBody.maxSpeed = 50
+                wanderComponent.weight = 0.5
+                rigidBody.maxSpeed = bio.baseSpeed
             }
         }
     },
@@ -167,22 +160,21 @@ export const PreyBehaviors: Behavior[] = [
         action: ({ entity, ecs }) => {
             const [
                 multiSensorComponent,
-                fleeComponent,
+                evadeComponent,
                 wanderComponent,
                 rigidBody,
                 bio
-            ] = entity?.getComponents(MultiSensorComponent, FleeComponent, WanderComponent, RigidBodyComponent, BiologicalComponent)
+            ] = entity?.getComponents(MultiSensorComponent, EvadeComponent, WanderComponent, RigidBodyComponent, BiologicalComponent)
 
             const target = multiSensorComponent?.getSensor('vision')?.detectedEntities.find(d =>
                 bio.predators.includes(d.entity.getComponent(BiologicalComponent)?.specie)
             )?.entity;
 
             if (target) {
-                fleeComponent.fleeRadius = multiSensorComponent?.getSensor('vision')?.range ?? 20
-                fleeComponent.targetId = target.name
-                fleeComponent.weight = 5
-                wanderComponent.weight = 8
-                rigidBody.maxSpeed = 100
+                evadeComponent.evadeRadius = (multiSensorComponent?.getSensor('vision')?.range ?? 20)
+                evadeComponent.target = target
+                evadeComponent.weight = 1
+                rigidBody.maxSpeed = bio.maxSpeed
                 ecs.addComponent(entity, new IsRunning())
             }
         }

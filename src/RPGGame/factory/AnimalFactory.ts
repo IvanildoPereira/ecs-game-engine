@@ -1,8 +1,8 @@
 import ECS from "@lib/engine/ecs/ECS";
 import { IEntity } from "@lib/engine/ecs/Entity";
 import Vector2 from "@lib/systems/Physics/Vector2";
-import { SPECIES_ENUM, SPECIES_TEMPLATES } from "../bio";
-import { AnimationComponent, AvoidanceComponent, BiologicalComponent, BoxColliderComponent, ContextDebugComponent, FleeComponent, FollowComponent, HealthComponent, HungerComponent, MultiSensorComponent, RigidBodyComponent, SeparationComponent, SpriteComponent, StateComponent, TransformComponent, UtilityAIComponent, WanderComponent } from "../components";
+import { IBio, SPECIES_ENUM, SPECIES_TEMPLATES } from "../bio";
+import { AnimationComponent, AvoidanceComponent, BiologicalComponent, BoxColliderComponent, ContextDebugComponent, EvadeComponent, FleeComponent, FollowComponent, HealthComponent, HungerComponent, MultiSensorComponent, PursueComponent, RigidBodyComponent, SeparationComponent, SpriteComponent, StateComponent, TransformComponent, UtilityAIComponent, WanderComponent } from "../components";
 import { resourceManager } from "@lib/managers/ResourceManager";
 import { PredatorBehaviors, PreyBehaviors } from "../AIBehaviors";
 
@@ -54,7 +54,7 @@ export class AnimalFactory {
         const entity = this.ecs.addEntity();
         entity.name = `${specie}_${entity.id}`
 
-        const finalDna = dna || template.traits;
+        const finalDna: IBio = dna || template.traits;
 
         // 1. Biological DNA
         this.ecs.addComponent(entity, new BiologicalComponent(finalDna));
@@ -85,7 +85,7 @@ export class AnimalFactory {
         }))
 
         // 4. Sensors
-        const avoidanceRadius = 20
+        const avoidanceRadius = (template.view.size.x + template.view.size.y) / 2;
         const sensors = new MultiSensorComponent([
             {
                 name: 'vision',
@@ -124,9 +124,11 @@ export class AnimalFactory {
         // 5. steering
         this.ecs.addComponent(entity, new WanderComponent({}))
         this.ecs.addComponent(entity, new FollowComponent({}))
+        this.ecs.addComponent(entity, new PursueComponent({ maxPredictionTime: finalDna.maxPredictionTime }))
+        this.ecs.addComponent(entity, new EvadeComponent({ maxPredictionTime: finalDna.maxPredictionTime, panicIntensity: finalDna?.panicIntensity }))
         this.ecs.addComponent(entity, new FleeComponent({}))
-        this.ecs.addComponent(entity, new SeparationComponent({ radius: avoidanceRadius, weight: 2 }))
-        this.ecs.addComponent(entity, new AvoidanceComponent({ radius: avoidanceRadius, weight: 5 }))
+        this.ecs.addComponent(entity, new SeparationComponent({ radius: avoidanceRadius, weight: 1.5 }))
+        this.ecs.addComponent(entity, new AvoidanceComponent({ radius: avoidanceRadius, weight: 4 }))
 
         this.ecs.addComponent(entity, new ContextDebugComponent())
 

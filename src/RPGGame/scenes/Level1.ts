@@ -26,6 +26,8 @@ import { SeekBehavior } from "@lib/systems/ContextSteering/behaviors/SeekBehavio
 import { AvoidanceBehavior } from "@lib/systems/ContextSteering/behaviors/AvoidanceBehavior";
 import { SensorSearcher } from "../adaptables/SensorObsticleSearcher";
 import { SeparationBehavior } from "@lib/systems/ContextSteering/behaviors/SeparationBehavior";
+import { PursueBehavior } from "@lib/systems/ContextSteering/behaviors/PursueBehavior";
+import { EvadeBehavior } from "@lib/systems/ContextSteering/behaviors/EvadeBehavior";
 
 export class Level1 extends Scene {
     private ecs = new ECS()
@@ -89,8 +91,10 @@ export class Level1 extends Scene {
             { strategy: new WanderBehavior() },
             { strategy: new FleeBehavior() },
             { strategy: new SeekBehavior() },
-            { strategy: new SeparationBehavior(new SensorSearcher('avoidance')), autoReset: false },
-            { strategy: new AvoidanceBehavior(new SensorSearcher('separation')), autoReset: false }
+            { strategy: new PursueBehavior() },
+            { strategy: new EvadeBehavior() },
+            { strategy: new SeparationBehavior(new SensorSearcher('separation')), autoReset: false },
+            { strategy: new AvoidanceBehavior(new SensorSearcher('avoidance')), autoReset: false }
         ]))
 
         this.ecs.addSystem(new CollisionSystem(this.spartialGrid))
@@ -107,7 +111,7 @@ export class Level1 extends Scene {
             isActive: false
         }))
         debuggerManager.addDebugger(new ColliderDebugger(false))
-        debuggerManager.addDebugger(new ContextSteeringDebugger(false))
+        debuggerManager.addDebugger(new ContextSteeringDebugger(true))
         debuggerManager.addDebugger(new SensorDebugger(false))
         debuggerManager.addDebugger(new UtilityAIDebugger(false))
         debuggerManager.addDebugger(new RaycastDebugger(false))

@@ -20,6 +20,8 @@ export interface IBio {
     visionRange: number,
     lifespan: number,
     maxHealth: number,
+    maxPredictionTime?: number,
+    panicIntensity?: number,
     eats: SPECIES_ENUM[],
     predators: SPECIES_ENUM[]
 }
@@ -56,6 +58,7 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
             baseSpeed: 40,
             maxSpeed: 120,
             visionRange: 100,
+            maxPredictionTime: 1.5,
             lifespan: 600,
             maxHealth: 60,
             eats: [SPECIES_ENUM.RABBIT, SPECIES_ENUM.BIRD],
@@ -80,9 +83,10 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
         },
         traits: {
             baseSpeed: 40,
-            maxSpeed: 120,
+            maxSpeed: 160,
             visionRange: 100,
             lifespan: 600,
+            maxPredictionTime: 0.2,
             maxHealth: 80,
             eats: [SPECIES_ENUM.DEER,SPECIES_ENUM.BIRD, SPECIES_ENUM.RABBIT],
             predators: []
@@ -110,6 +114,8 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
             visionRange: 100,
             lifespan: 300,
             maxHealth: 20,
+            panicIntensity: 3,
+            maxPredictionTime: 0.3,
             eats: [],
             predators: [SPECIES_ENUM.FOX, SPECIES_ENUM.BOAR]
         },
@@ -135,7 +141,9 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
             maxSpeed: 150,
             visionRange: 100,
             lifespan: 300,
+            panicIntensity: 2,
             maxHealth: 70,
+            maxPredictionTime: 0.6,
             eats: [],
             predators: [SPECIES_ENUM.BOAR]
         },
@@ -161,6 +169,7 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
             maxSpeed: 150,
             visionRange: 100,
             lifespan: 300,
+            maxPredictionTime: 1.5,
             maxHealth: 20,
             eats: [],
             predators: [SPECIES_ENUM.BOAR, SPECIES_ENUM.FOX]

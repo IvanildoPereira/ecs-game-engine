@@ -2,20 +2,17 @@ import Component from "@lib/engine/ecs/Component";
 
 interface FleeComponentConfig{
     targetId?: string,
-    speed?: number,
     fleeRadius?: number
     weight?: number
 }
 
 export default class FleeComponent implements Component {
     public targetId?: string;
-    public speed: number;
     public fleeRadius: number;
     public weight: number
 
     constructor(configs: FleeComponentConfig) {
         this.targetId = configs.targetId; 
-        this.speed = configs.speed ?? 50;
         this.fleeRadius = configs.fleeRadius ?? 20;
         this.weight = configs.weight ?? 0
     }
