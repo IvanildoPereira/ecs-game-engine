@@ -22,6 +22,8 @@ export default class CharacterStateSytem extends System {
 
             const dir = this.getDirectionSuffix(transform.facing);
 
+            
+
             let action = "STANDING";
             let interruptible = true;
 
@@ -30,6 +32,7 @@ export default class CharacterStateSytem extends System {
             }
 
             if(isAttacking){
+                console.log('attacking')
                 let hasAnimation = animationComponent.animations[`ATTACKING_${dir}`]
                 action = hasAnimation ? `ATTACKING` : 'RUNNING'
             }

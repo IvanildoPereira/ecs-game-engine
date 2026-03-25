@@ -102,6 +102,12 @@ export default class Vector2 {
         return new Vector2(x, y);
     }
 
+    lerp(target: Vector2, t: number): Vector2 {
+        this.x += (target.x - this.x) * t;
+        this.y += (target.y - this.y) * t;
+        return this;
+    }
+
     // Static helper to sum two vectors without mutating
     static add(a: Vector2, b: Vector2): Vector2 {
         return new Vector2(a.x + b.x, a.y + b.y);

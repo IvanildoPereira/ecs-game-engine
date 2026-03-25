@@ -6,16 +6,20 @@ export class ContextMap {
     danger: Float32Array;
     directions: Vector2[];
 
-    constructor(numDirections: number = 8) {
+    constructor(numDirections: number = 16) {
         this.numDirections = numDirections;
         this.interest = new Float32Array(numDirections);
         this.danger = new Float32Array(numDirections);
         this.directions = [];
+        this.generateDirections()
+    }
 
-        // Pre-calculate direction vectors
-        for (let i = 0; i < numDirections; i++) {
-            const angle = (i / numDirections) * Math.PI * 2;
-            this.directions.push(new Vector2(Math.cos(angle), Math.sin(angle)));
+    generateDirections = () =>{
+        for (let i = 0; i < this.numDirections; i++) {
+            const angle = (i / this.numDirections) * Math.PI * 2;
+            const x = Math.round(Math.cos(angle) * 1e10) / 1e10;
+            const y = Math.round(Math.sin(angle) * 1e10) / 1e10;
+            this.directions.push(new Vector2(x, y));
         }
     }
 
@@ -27,22 +31,18 @@ export class ContextMap {
     addInterest(direction: Vector2, strength: number): void {
         for (let i = 0; i < this.numDirections; i++) {
             const dot = this.directions[i].dot(direction);
-            if (dot > 0) {
-                this.interest[i] += dot * strength;
-            }
+            if (dot > 0) this.interest[i] += dot * strength;
         }
     }
 
-    addDanger(direction: Vector2, strength: number, spread = 0.5): void {
+    addDanger(direction: Vector2, strength: number): void {
         for (let i = 0; i < this.numDirections; i++) {
             const dot = this.directions[i].dot(direction);
-            if (dot > spread) {
-                this.danger[i] = Math.max(this.danger[i], dot * strength);
-            }
+            if (dot > 0) this.danger[i] += dot * strength;
         }
     }
 
-    getAverageDirection(): Vector2 {
+    getBestDirection(): Vector2 {
         const result = new Vector2(0, 0);
 
         for (let i = 0; i < this.numDirections; i++) {
@@ -51,22 +51,7 @@ export class ContextMap {
             result.add(this.directions[i].clone().multiplyScalar(weight));
         }
 
-        return result.normalize();
-    }
-
-    normalize(): void {
-        let globalMax = 0;
-
-        for (let i = 0; i < this.numDirections; i++) {
-            if (this.interest[i] > globalMax) globalMax = this.interest[i];
-            if (this.danger[i] > globalMax) globalMax = this.danger[i];
-        }
-
-        if (globalMax > 0) {
-            for (let i = 0; i < this.numDirections; i++) {
-                this.interest[i] /= globalMax;
-                this.danger[i] /= globalMax;
-            }
-        }
+        const length = result.length();
+        return length > 0 ? result.normalize() : new Vector2().zero();
     }
 }

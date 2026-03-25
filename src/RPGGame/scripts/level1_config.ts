@@ -7,7 +7,6 @@ export interface ILevelConfig {
     assets?: Record<string, { name: string, src: string }[]>
     map_config: {
         spritesheetName: string;
-        walls: number[][];
         width: number;
         height: number;
         tile_size: {
@@ -16,7 +15,7 @@ export interface ILevelConfig {
         };
         maps: {
             name: string;
-            spots: number[][];
+            spots: number[];
             order: number;
         }[];
     };
@@ -223,7 +222,7 @@ export const level_config: ILevelConfig = {
             },
             {
                 name: 'map_sprite',
-                src: Tiles.mapSpriteSheet
+                src: Tiles.worldSpriteSheet
             },
             {
                 name: 'bunny_sprite',
@@ -249,9 +248,8 @@ export const level_config: ILevelConfig = {
     },
     map_config: {
         spritesheetName: 'map_sprite',
-        walls: MapsSpots.collision,
-        width: MapsSpots.belowWorld[0].length * 32,
-        height: MapsSpots.belowWorld.length * 32,
+        width: 40 * 32,
+        height: 30 * 32,
         tile_size: { width: 32, height: 32 },
         maps: [
             {
@@ -264,11 +262,6 @@ export const level_config: ILevelConfig = {
                 spots: MapsSpots.world,
                 order: 1,
             },
-            {
-                name: 'above_world',
-                spots: MapsSpots.aboveWorld,
-                order: 3,
-            }
         ],
     },
     entities: [
@@ -308,11 +301,11 @@ export const level_config: ILevelConfig = {
                             }
                         },
                         {
-                             name: 'avoidance',
-                range: 30,
-                requiresLineOfSight: false,
-                fovAngle: 360,
-                filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
+                            name: 'avoidance',
+                            range: 15,
+                            requiresLineOfSight: false,
+                            fovAngle: 360,
+                            filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
                         }
                     ]
                 },

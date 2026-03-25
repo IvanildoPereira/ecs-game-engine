@@ -80,7 +80,7 @@ export const PredatorBehaviors: Behavior[] = [
                     );
 
                     // Only attack if our CHOSEN target is close (e.g., 25 pixels)
-                    return dist < 25 ? 1.5 : 0;
+                    return dist < 30 ? 1.5 : 0;
                 }
             }
         ],
@@ -90,10 +90,11 @@ export const PredatorBehaviors: Behavior[] = [
             );
 
             pursue.weight = 5
+            
 
             const target = pursue.target
 
-            if(target && target?.getComponent(HealthComponent).value <= 0){
+            if (target && target?.getComponent(HealthComponent).value <= 0) {
                 pursue.target = undefined
             }
 
@@ -163,20 +164,30 @@ export const PreyBehaviors: Behavior[] = [
                 evadeComponent,
                 wanderComponent,
                 rigidBody,
-                bio
-            ] = entity?.getComponents(MultiSensorComponent, EvadeComponent, WanderComponent, RigidBodyComponent, BiologicalComponent)
+                bio,
+                flee
+            ] = entity?.getComponents(MultiSensorComponent, EvadeComponent, WanderComponent, RigidBodyComponent, BiologicalComponent, FleeComponent)
 
             const target = multiSensorComponent?.getSensor('vision')?.detectedEntities.find(d =>
                 bio.predators.includes(d.entity.getComponent(BiologicalComponent)?.specie)
-            )?.entity;
+            );
 
-            if (target) {
-                evadeComponent.evadeRadius = (multiSensorComponent?.getSensor('vision')?.range ?? 20)
-                evadeComponent.target = target
-                evadeComponent.weight = 1
-                rigidBody.maxSpeed = bio.maxSpeed
-                ecs.addComponent(entity, new IsRunning())
-            }
+            if (!target) return
+
+            const { entity: predactor, distance } = target
+
+            evadeComponent.target = predactor
+            evadeComponent.weight = 1
+            wanderComponent.weight = 2
+            /*else {
+                flee.targetId = predactor.name
+                flee.fleeRadius = 40
+                flee.weight = 1
+            }*/
+
+            rigidBody.maxSpeed = bio.maxSpeed
+            ecs.addComponent(entity, new IsRunning())
+
         }
 
     }

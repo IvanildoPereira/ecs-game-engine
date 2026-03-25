@@ -5,9 +5,10 @@ import { ILevelConfig } from "../scripts/level1_config";
 import { AnimalFactory } from "../factory/AnimalFactory";
 import { SPECIES_ENUM } from "../bio";
 import Vector2 from "@lib/systems/Physics/Vector2";
+import { MapsSpots } from "../assets";
 
 const componentClasses: Record<string, any> = {
-   ...ComponentList,
+    ...ComponentList,
 };
 
 export const loadLevel = async (levelData: ILevelConfig, ecs: ECS) => {
@@ -15,7 +16,7 @@ export const loadLevel = async (levelData: ILevelConfig, ecs: ECS) => {
     buildTilemap(levelData.map_config, ecs);
     levelData.entities.forEach((entity) => buildEntity(entity, ecs))
     const animalFactory = new AnimalFactory(ecs)
-    Array.from({ length: 5 }, (_, index) => index).forEach((rabbit) => {
+    Array.from({ length: 3 }, (_, index) => index).forEach((rabbit) => {
         animalFactory.create(SPECIES_ENUM.RABBIT, new Vector2(200, 500))
     })
     Array.from({ length: 2 }, (_, index) => index).forEach((rabbit) => {
@@ -24,10 +25,10 @@ export const loadLevel = async (levelData: ILevelConfig, ecs: ECS) => {
     Array.from({ length: 1 }, (_, index) => index).forEach((rabbit) => {
         animalFactory.create(SPECIES_ENUM.BOAR, new Vector2(200, 500))
     })
-    Array.from({ length: 5 }, (_, index) => index).forEach((rabbit) => {
+    Array.from({ length: 3 }, (_, index) => index).forEach((rabbit) => {
         animalFactory.create(SPECIES_ENUM.DEER, new Vector2(600, 500))
     })
-    Array.from({ length: 5 }, (_, index) => index).forEach((rabbit) => {
+    Array.from({ length: 2 }, (_, index) => index).forEach((rabbit) => {
         animalFactory.create(SPECIES_ENUM.BIRD, new Vector2(600, 500))
     })
 }
@@ -59,115 +60,140 @@ const buildEntity = (entity: ILevelConfig['entities'][0], ecs: ECS) => {
 }
 
 const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS) => {
-    const { spritesheetName, walls, tile_size, maps } = levelData;
+    const { spritesheetName, tile_size, maps } = levelData;
 
     const image = resourceManager.getImage(spritesheetName);
-
     if (!image) return;
 
     const sheetColumns = Math.floor(image.width / tile_size.width);
     const sheetRows = Math.floor(image.height / tile_size.height);
 
-    for (let i = 0; i < maps.length; i++) {
-        const map = maps[i];
-        const mapWidth = map.spots[0].length;
-        const mapHeight = map.spots.length;
+    const collisionMap = buildCollisionMap(MapsSpots.tiles.tiles);
 
-        for (let row = 0; row < mapHeight; row++) {
-            for (let col = 0; col < mapWidth; col++) {
-                const tileIndex = map.spots[row][col];
-                if (tileIndex === -1) continue; // Skip empty tiles
+    for (let m = 0; m < maps.length; m++) {
+        const map = maps[m];
+        const mapWidth =  40;
 
-                const tilePosition = { x: col * tile_size.width, y: row * tile_size.height };
-                const tileSize = { x: tile_size.width, y: tile_size.height }
+        const collidableGrid = [];
 
-                const newTile = ecs.addEntity()
-
-                const sprite = new ComponentList.SpriteComponent({
-                    resource: image,
-                    currentFrame: tileIndex,
-                    sheetColumns,
-                    sheetRows,
-                    order: map.order,
-                })
-
-                ecs.addComponent(newTile, new ComponentList.TransformComponent({
-                    position: tilePosition,
-                    size: tileSize
-                }))
-
-                ecs.addComponent(newTile, sprite)
-
+        for (let i = 0; i < map.spots.length; i++) {
+            const tileIndex = map.spots[i];
+            if (tileIndex <= 0) {
+                collidableGrid[i] = false;
+                continue;
             }
+
+            const col = i % mapWidth;
+            const row = Math.floor(i / mapWidth);
+
+            const localId = tileIndex - 1;
+
+            const newTile = ecs.addEntity();
+
+            ecs.addComponent(newTile, new ComponentList.TransformComponent({
+                position: {
+                    x: col * tile_size.width,
+                    y: row * tile_size.height
+                },
+                size: {
+                    x: tile_size.width,
+                    y: tile_size.height
+                }
+            }));
+
+            ecs.addComponent(newTile, new ComponentList.SpriteComponent({
+                resource: image,
+                currentFrame: localId,
+                sheetColumns,
+                sheetRows,
+                order: map.order,
+            }));
+
+            collidableGrid[i] = collisionMap.get(localId) === true;
         }
+
+        const rects = mergeRectangles(collidableGrid, mapWidth);
+
+        rects.forEach(rect => {
+            const entity = ecs.addEntity();
+
+            ecs.addComponent(entity, new ComponentList.TransformComponent({
+                position: {
+                    x: rect.x * tile_size.width,
+                    y: rect.y * tile_size.height
+                },
+                size: {
+                    x: rect.width * tile_size.width,
+                    y: rect.height * tile_size.height
+                }
+            }));
+
+            ecs.addComponent(entity, new ComponentList.BoxColliderComponent({
+                size: {
+                    x: rect.width * tile_size.width,
+                    y: rect.height * tile_size.height
+                },
+                isTrigger: false
+            }));
+        });
     }
+};
 
-    const mergedRects = mergeTilemapWalls(walls, tile_size.width);
+const buildCollisionMap = (tiles: any) => {
+    const map = new Map();
 
-    mergedRects.forEach(rect => {
-        const wallEntity = ecs.addEntity();
-        ecs.addComponent(wallEntity, new ComponentList.TransformComponent({
-            position: { x: rect.x, y: rect.y },
-            size: { x: rect.width, y: rect.height }
-        }));
-        ecs.addComponent(wallEntity, new ComponentList.BoxColliderComponent({
-            size: { x: rect.width, y: rect.height },
-            isTrigger: false
-        }));
+    tiles.forEach((tile: any) => {
+        const collide = tile.properties?.find((p: any) => p.name === "collideble");
+        map.set(tile.id, collide?.value === true);
     });
-}
+
+    return map;
+};
 
 type Rect = { x: number; y: number; width: number; height: number };
 
-function mergeTilemapWalls(tilemap: number[][], tileSize: number = 1): Rect[] {
-    const rows = tilemap.length;
-    const cols = tilemap[0].length;
-    const rects: Rect[] = [];
-    const spans: Array<Array<{ start: number; end: number }>> = [];
+const mergeRectangles = (grid: boolean[], width: number): Rect[] => {
+    const height = Math.ceil(grid.length / width);
+    const visited = new Array(grid.length).fill(false);
+    const rects = [];
 
-    // Step 1: Find horizontal spans of walls in each row
-    for (let y = 0; y < rows; y++) {
-        spans[y] = [];
-        let start = -1;
-        for (let x = 0; x < cols; x++) {
-            const isWall = tilemap[y][x] === 0;
-            if (isWall && start === -1) start = x;
-            if ((!isWall || x === cols - 1) && start !== -1) {
-                const end = (!isWall ? x - 1 : x);
-                spans[y].push({ start, end });
-                start = -1;
-            }
-        }
-    }
+    for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+            const i = y * width + x;
 
-    // Step 2: Merge vertical spans
-    const visited = Array.from({ length: rows }, () => Array(spans[0].length).fill(false));
+            if (!grid[i] || visited[i]) continue;
 
-    for (let y = 0; y < rows; y++) {
-        for (let s = 0; s < spans[y].length; s++) {
-            if (visited[y][s]) continue;
-
-            let { start, end } = spans[y][s];
-            let height = 1;
-
-            // Expand downward
-            for (let ny = y + 1; ny < rows; ny++) {
-                const match = spans[ny].find(span => span.start === start && span.end === end);
-                if (match) {
-                    visited[ny][spans[ny].indexOf(match)] = true;
-                    height++;
-                } else break;
+            // expand width
+            let w = 0;
+            while (x + w < width && grid[y * width + (x + w)] && !visited[y * width + (x + w)]) {
+                w++;
             }
 
-            visited[y][s] = true;
-            rects.push({
-                x: start * tileSize,
-                y: y * tileSize,
-                width: (end - start + 1) * tileSize,
-                height: height * tileSize
-            });
+            // expand height
+            let h = 1;
+            let done = false;
+
+            while (y + h < height && !done) {
+                for (let k = 0; k < w; k++) {
+                    const idx = (y + h) * width + (x + k);
+                    if (!grid[idx] || visited[idx]) {
+                        done = true;
+                        break;
+                    }
+                }
+                if (!done) h++;
+            }
+
+            // mark visited
+            for (let dy = 0; dy < h; dy++) {
+                for (let dx = 0; dx < w; dx++) {
+                    visited[(y + dy) * width + (x + dx)] = true;
+                }
+            }
+
+            rects.push({ x, y, width: w, height: h });
         }
     }
 
     return rects;
-}
+};

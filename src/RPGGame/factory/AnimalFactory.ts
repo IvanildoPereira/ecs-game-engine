@@ -85,7 +85,7 @@ export class AnimalFactory {
         }))
 
         // 4. Sensors
-        const avoidanceRadius = (template.view.size.x + template.view.size.y) / 2;
+        const avoidanceRadius = (template.view.size.x) * .6;
         const sensors = new MultiSensorComponent([
             {
                 name: 'vision',
@@ -101,7 +101,7 @@ export class AnimalFactory {
                 name: 'separation',
                 range: avoidanceRadius,
                 requiresLineOfSight: true,
-                fovAngle: 360,
+                fovAngle: 180,
                 filter: (entity: IEntity) => {
                     const rb = entity.getComponent(RigidBodyComponent);
                     return rb?.isStatic === false;
@@ -110,8 +110,8 @@ export class AnimalFactory {
             {
                 name: 'avoidance',
                 range: avoidanceRadius,
-                requiresLineOfSight: false,
-                fovAngle: 360,
+                requiresLineOfSight: true,
+                fovAngle: 180,
                 filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
             },
 
@@ -128,7 +128,7 @@ export class AnimalFactory {
         this.ecs.addComponent(entity, new EvadeComponent({ maxPredictionTime: finalDna.maxPredictionTime, panicIntensity: finalDna?.panicIntensity }))
         this.ecs.addComponent(entity, new FleeComponent({}))
         this.ecs.addComponent(entity, new SeparationComponent({ radius: avoidanceRadius, weight: 1.5 }))
-        this.ecs.addComponent(entity, new AvoidanceComponent({ radius: avoidanceRadius, weight: 4 }))
+        this.ecs.addComponent(entity, new AvoidanceComponent({ radius: avoidanceRadius, weight: 3 }))
 
         this.ecs.addComponent(entity, new ContextDebugComponent())
 

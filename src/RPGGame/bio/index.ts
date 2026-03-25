@@ -56,7 +56,7 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
         },
         traits: {
             baseSpeed: 40,
-            maxSpeed: 120,
+            maxSpeed: 80,
             visionRange: 100,
             maxPredictionTime: 1.5,
             lifespan: 600,
@@ -83,7 +83,7 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
         },
         traits: {
             baseSpeed: 40,
-            maxSpeed: 160,
+            maxSpeed: 60,
             visionRange: 100,
             lifespan: 600,
             maxPredictionTime: 0.2,
@@ -110,8 +110,8 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
         },
         traits: {
             baseSpeed: 30,
-            maxSpeed: 150,
-            visionRange: 100,
+            maxSpeed: 90,
+            visionRange: 80,
             lifespan: 300,
             maxHealth: 20,
             panicIntensity: 3,
@@ -138,7 +138,7 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
         },
         traits: {
             baseSpeed: 30,
-            maxSpeed: 150,
+            maxSpeed: 100,
             visionRange: 100,
             lifespan: 300,
             panicIntensity: 2,
