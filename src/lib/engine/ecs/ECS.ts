@@ -34,6 +34,7 @@ export default class ECS {
     }
 
     public destroyEntity(entity: IEntity) {
+        entity.destroyed = true
         eventBus.emit(onEntityDestroyedEvent, new onEntityDestroyedEvent(entity))
         this.entitiesToBeKilled.add(entity)
     }

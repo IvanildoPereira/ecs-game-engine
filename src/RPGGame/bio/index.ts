@@ -84,7 +84,7 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
         traits: {
             baseSpeed: 40,
             maxSpeed: 60,
-            visionRange: 100,
+            visionRange: 300,
             lifespan: 600,
             maxPredictionTime: 0.2,
             maxHealth: 80,
@@ -94,7 +94,7 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate> = {
         extraComponents: (entity, ecs) => {
             ecs.addComponent(entity, new UtilityAIComponent({
                 behaviors: PredatorBehaviors,
-            }))
+            }, true))
         }
     },
     [SPECIES_ENUM.RABBIT]: {

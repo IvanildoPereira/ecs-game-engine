@@ -1,6 +1,6 @@
 import { eventBus } from "@lib/managers/EventBus";
 import System, { SystemContext } from "../../lib/engine/ecs/System";
-import { IsDying, RigidBodyComponent, StateComponent, UtilityAIComponent } from "../components/index";
+import { FoodComponent, IsDying, RigidBodyComponent, StateComponent, UtilityAIComponent } from "../components/index";
 import { onAnimationEndEvent } from "@lib/systems/Animation/events";
 
 export default class DeathSystem extends System {
@@ -9,15 +9,13 @@ export default class DeathSystem extends System {
     constructor() {
         super();
         eventBus.subscribe(onAnimationEndEvent, ({ entity, animation }) => {
-            if (animation.startsWith("DYING")) {
-                setTimeout(() => this.ecs.destroyEntity(entity), 2000);
-            }
+            this.ecs.addComponent(entity, new FoodComponent())
         });
     }
 
     public update({ }: SystemContext): void {
         this.getSystemEntities().forEach((entity) => {
-            this.ecs.removeComponent(entity, RigidBodyComponent)
+            entity.getComponent(RigidBodyComponent).velocity.zero()
             this.ecs.removeComponent(entity, UtilityAIComponent)
         })
     }

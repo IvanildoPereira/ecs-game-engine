@@ -12,8 +12,10 @@ export default class UtilityAIComponent implements Component {
     lastScores: Map<string, number> = new Map();
     lastEvaluationTime: number = 0
     evaluationInterval?: number
+    debbuger = false
 
-    constructor(configs: UtilityAIComponentConfigs) {
+    constructor(configs: UtilityAIComponentConfigs, debbuger = false) {
         this.behaviors = configs?.behaviors ?? [];
+        this.debbuger = debbuger
     }
 }

@@ -6,6 +6,7 @@ export type ComponentClass<T extends Component> = new (...args: any[]) => T
 export interface IEntity {
   readonly id: number;
   name: string,
+  destroyed: boolean
   getComponent<C extends Component>(constr: ComponentClass<C>): C
   getComponents<C extends ComponentClass<any>[]>(
     ...constructors: C
@@ -20,6 +21,7 @@ export default class Entity implements IEntity {
   private _id: number;
   private _name: string;
   private _components: Map<Function, Component>;
+  destroyed: boolean = false;
 
   get id() {
     return this._id;

@@ -31,6 +31,7 @@ import { EvadeBehavior } from "@lib/systems/ContextSteering/behaviors/EvadeBehav
 import NeedsSystem from "../System/NeedSystem";
 import DeathSystem from "../System/DeathSystem";
 import HealthSystem from "../System/HealthSystem";
+import EatingSystem from "../System/EatingSystem";
 
 export class Level1 extends Scene {
     private ecs = new ECS()
@@ -84,12 +85,14 @@ export class Level1 extends Scene {
 
         this.ecs.addSystem(new KeyboardControlSystem())
 
+        this.ecs.addSystem(new EatingSystem())
         this.ecs.addSystem(new DamageSystem())
         this.ecs.addSystem(new NeedsSystem())
         this.ecs.addSystem(new HealthSystem())
 
         this.ecs.addSystem(new AttackSystem())
         this.ecs.addSystem(new HitSystem())
+        
 
         this.ecs.addSystem(new AnimationSystem())
         this.ecs.addSystem(new CharacterStateSytem())
@@ -124,7 +127,7 @@ export class Level1 extends Scene {
         }))
         debuggerManager.addDebugger(new ColliderDebugger(false))
         debuggerManager.addDebugger(new ContextSteeringDebugger(false))
-        debuggerManager.addDebugger(new SensorDebugger(false))
+        debuggerManager.addDebugger(new SensorDebugger(true))
         debuggerManager.addDebugger(new UtilityAIDebugger(false))
         debuggerManager.addDebugger(new RaycastDebugger(false))
     }

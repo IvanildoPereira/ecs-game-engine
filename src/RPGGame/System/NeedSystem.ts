@@ -1,14 +1,14 @@
 import System, { SystemContext } from "@lib/engine/ecs/System";
-import { HealthComponent, HungerComponent, IsDying } from "../components";
+import { HealthComponent, HungerComponent, IsDying, IsEating } from "../components";
 
 export default class NeedsSystem extends System {
     componentsRequired = new Set([HungerComponent]);
 
     update({ deltaTimeInMs }: SystemContext): void {
         this.getSystemEntities().forEach((entity) => {
-            const hunger = entity.getComponent(HungerComponent);
+            const [hunger, isEating] = entity.getComponents(HungerComponent, IsEating);
             
-            hunger.value = Math.min(100, hunger.value + hunger.rate * (deltaTimeInMs / 1000));
+            if(!isEating) hunger.value = Math.min(100, hunger.value + hunger.rate * (deltaTimeInMs / 1000));
 
             const health = entity.getComponent(HealthComponent);
             if(!health) return;

@@ -1,7 +1,7 @@
 import Component from "@lib/engine/ecs/Component";
 
 export default class HungerComponent implements Component{
-    value = 80
+    value = 50
     rate = 1
     damageThreshold = 80
     damageRate  = 5

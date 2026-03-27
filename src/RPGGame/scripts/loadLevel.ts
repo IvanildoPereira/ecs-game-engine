@@ -22,7 +22,7 @@ export const loadLevel = async (levelData: ILevelConfig, ecs: ECS) => {
     Array.from({ length: 2 }, (_, index) => index).forEach((rabbit) => {
         //animalFactory.create(SPECIES_ENUM.FOX, new Vector2(400, 500))
     })
-    Array.from({ length: 2 }, (_, index) => index).forEach((rabbit) => {
+    Array.from({ length: 1 }, (_, index) => index).forEach((rabbit) => {
         animalFactory.create(SPECIES_ENUM.BOAR, new Vector2(200, 500))
     })
     Array.from({ length: 3 }, (_, index) => index).forEach((rabbit) => {

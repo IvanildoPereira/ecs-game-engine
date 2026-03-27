@@ -1,35 +1,33 @@
 import { Behavior, UtilityCurvesFunctions } from "@lib/systems/UtilityAi/types";
-import { FleeComponent, MultiSensorComponent, RigidBodyComponent, WanderComponent, HungerComponent, IsRunning, TransformComponent, BiologicalComponent, IsAttacking, HealthComponent, PursueComponent, EvadeComponent, FollowComponent } from "../components/index";
+import { FleeComponent, MultiSensorComponent, RigidBodyComponent, WanderComponent, HungerComponent, IsRunning, TransformComponent, BiologicalComponent, IsAttacking, HealthComponent, PursueComponent, EvadeComponent, FollowComponent, FoodComponent, IsEating } from "../components/index";
+import { isAlive } from "@lib/engine/ecs/utils";
 
 export const PredatorBehaviors: Behavior[] = [
     {
         name: 'doing nothing',
         considerations: [
-            {
-                name: "relax",
-                score: (args) => 0.2,
-            }
+            { name: "relax", score: () => 0.2 }
         ],
         action: ({ entity, ecs }) => {
-            
+            const [pursue, rb, bio] = entity.getComponents(PursueComponent, RigidBodyComponent, BiologicalComponent);
+            ecs.removeComponent(entity, IsRunning);
+            ecs.removeComponent(entity, IsAttacking);
+            pursue.target = undefined;
+            pursue.weight = 0;
+            rb.maxSpeed = bio.baseSpeed;
         }
     },
     {
-        name: 'Wandering arround',
+        name: 'Wandering',
         considerations: [
-            {
-                name: "Relax",
-                score: (args) => 0.2,
-            }
+            { name: "relax", score: () => 0.3 }
         ],
         action: ({ entity, ecs }) => {
-            const [wanderComponent, rigidBody, isRunning, bio] = entity?.getComponents(WanderComponent, RigidBodyComponent, IsRunning, BiologicalComponent);
-            if (isRunning) ecs.removeComponent(entity, IsRunning)
-
-            if (wanderComponent) {
-                wanderComponent.weight = 0.5
-                rigidBody.maxSpeed = bio.baseSpeed
-            }
+            const [wander, rb, bio] = entity.getComponents(WanderComponent, RigidBodyComponent, BiologicalComponent);
+            ecs.removeComponent(entity, IsRunning);
+            ecs.removeComponent(entity, IsAttacking);
+            wander.weight = 0.5;
+            rb.maxSpeed = bio.baseSpeed;
         }
     },
     {
@@ -37,81 +35,120 @@ export const PredatorBehaviors: Behavior[] = [
         considerations: [
             {
                 name: "Hunger Level",
-                score: (args) => {
-                    return args.entity.getComponent(HungerComponent).value / 100
-
-                },
+                score: ({ entity }) => entity.getComponent(HungerComponent).value / 100,
                 curve: UtilityCurvesFunctions.sigmoid
             },
             {
-                name: "Identify Edible Prey",
+                name: "Prey in vision",
                 score: ({ entity }) => {
                     const bio = entity.getComponent(BiologicalComponent);
                     const vision = entity.getComponent(MultiSensorComponent)?.getSensor('vision');
-
-                    // Find if any detected entity species is in our 'eats' list
                     const target = vision?.detectedEntities.find(d =>
-                        bio.eats.includes(d.entity.getComponent(BiologicalComponent)?.specie)
+                        bio.eats.includes(d.entity.getComponent(BiologicalComponent)?.specie) ||
+                        d.entity.getComponent(FoodComponent) // dead prey counts too
                     );
-
-                    return target ? 1 : 0;
+                    return target ? 0.8 : 0;
+                }
+            },
+            {
+                name: "Prey not in attack range",
+                score: ({ entity }) => {
+                    const pursue = entity.getComponent(PursueComponent);
+                    if (!isAlive(pursue.target)) return 1;
+                    const dist = entity.getComponent(TransformComponent).getCenter()
+                        .distance(pursue.target!.getComponent(TransformComponent).getCenter());
+                    return dist >= 30 ? 1 : 0;
                 }
             }
         ],
         action: ({ entity, ecs }) => {
             const [multiSensor, pursue, bio, rb] = entity.getComponents(
-                MultiSensorComponent, PursueComponent, BiologicalComponent, RigidBodyComponent,
+                MultiSensorComponent, PursueComponent, BiologicalComponent, RigidBodyComponent
             );
 
-            ecs.removeComponent(entity, IsAttacking)
+            ecs.removeComponent(entity, IsAttacking);
 
-            const target = multiSensor?.getSensor('vision')?.detectedEntities.find(d =>
+            const vision = multiSensor?.getSensor('vision');
+            const deadPrey = vision?.detectedEntities.find(d => d.entity.getComponent(FoodComponent))?.entity;
+            const livePrey = vision?.detectedEntities.find(d =>
                 bio.eats.includes(d.entity.getComponent(BiologicalComponent)?.specie)
             )?.entity;
 
-            if (target) {
-                pursue.target = target;
-                pursue.weight = 5;
-                rb.maxSpeed = bio.maxSpeed;
-                ecs.addComponent(entity, new IsRunning());
-            }
+            const target = deadPrey ?? livePrey;
+            if (!target) return;
+
+            pursue.target = target;
+            pursue.weight = 5;
+            rb.maxSpeed = bio.maxSpeed;
+            ecs.addComponent(entity, new IsRunning());
         }
     },
     {
         name: "Attack Prey",
         considerations: [
             {
-                name: "Is Current Target in Range",
+                name: "Hunger Level",
+                score: ({ entity }) => entity.getComponent(HungerComponent).value / 100,
+                curve: UtilityCurvesFunctions.sigmoid
+            },
+            {
+                name: "Target in attack range",
                 score: ({ entity }) => {
                     const pursue = entity.getComponent(PursueComponent);
+                    if (!isAlive(pursue.target)) return 0;
+                    if (pursue.target!.getComponent(FoodComponent)) return 0; // already dead, don't attack
+                    const dist = entity.getComponent(TransformComponent).getCenter()
+                        .distance(pursue.target!.getComponent(TransformComponent).getCenter());
+                    return dist < 30 ? 1 : 0;
+                }
+            }
+        ],
+        action: ({ entity, ecs }) => {
+            const [pursue, rb, bio] = entity.getComponents(PursueComponent, RigidBodyComponent, BiologicalComponent);
 
-                    // If we aren't following anyone, we can't attack them
-                    if (!pursue.target) return 0;
+            if (!isAlive(pursue.target)) {
+                pursue.target = undefined;
+                pursue.weight = 0;
+                ecs.removeComponent(entity, IsAttacking);
+                return;
+            }
 
-                    const dist = entity.getComponent(TransformComponent).getCenter().distance(
-                        pursue.target.getComponent(TransformComponent).getCenter()
-                    );
-
-                    // Only attack if our CHOSEN target is close (e.g., 25 pixels)
+            ecs.removeComponent(entity, IsRunning);
+            rb.maxSpeed = bio.baseSpeed;
+            ecs.addComponent(entity, new IsAttacking());
+        }
+    },
+    {
+        name: "Eat Dead Prey",
+        considerations: [
+            {
+                name: "Hunger Level",
+                score: ({ entity }) => entity.getComponent(HungerComponent).value / 100,
+                curve: UtilityCurvesFunctions.sigmoid
+            },
+            {
+                name: "Dead prey in range",
+                score: ({ entity }) => {
+                    const pursue = entity.getComponent(PursueComponent);
+                    if (!isAlive(pursue.target)) return 0;
+                    if (!pursue.target!.getComponent(FoodComponent)) return 0;
+                    const dist = entity.getComponent(TransformComponent).getCenter()
+                        .distance(pursue.target!.getComponent(TransformComponent).getCenter());
                     return dist < 30 ? 1.5 : 0;
                 }
             }
         ],
         action: ({ entity, ecs }) => {
-            const [pursue] = entity.getComponents(
-                PursueComponent
-            );
+            const pursue = entity.getComponent(PursueComponent);
 
-            pursue.weight = 5
-
-
-            const target = pursue.target
-
-            if (target && target?.getComponent(HealthComponent).value <= 0) {
-                pursue.target = undefined
+            if (!isAlive(pursue.target)) {
+                pursue.target = undefined;
+                return;
             }
 
-            ecs.addComponent(entity, new IsAttacking())
+            ecs.removeComponent(entity, IsRunning);
+            ecs.removeComponent(entity, IsAttacking);
+            ecs.addComponent(entity, new IsEating(pursue.target!));
         }
     }
 ];

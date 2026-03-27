@@ -17,7 +17,7 @@ export default class UtilityAIDebugger extends BaseDebugger {
             const transform = entity.getComponent(TransformComponent);
             if (!ai || !transform) continue;
 
-            this.drawUtilityInfo(ctx, ai, transform.position);
+            if(ai.debbuger) this.drawUtilityInfo(ctx, ai, transform.position);
         }
     }
 
