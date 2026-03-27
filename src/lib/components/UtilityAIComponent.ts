@@ -10,7 +10,7 @@ export default class UtilityAIComponent implements Component {
     currentBehavior?: Behavior; 
     cooldown?: number;
     lastScores: Map<string, number> = new Map();
-    lastEvaluationTime?: number
+    lastEvaluationTime: number = 0
     evaluationInterval?: number
 
     constructor(configs: UtilityAIComponentConfigs) {

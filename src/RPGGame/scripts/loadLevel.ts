@@ -16,13 +16,13 @@ export const loadLevel = async (levelData: ILevelConfig, ecs: ECS) => {
     buildTilemap(levelData.map_config, ecs);
     levelData.entities.forEach((entity) => buildEntity(entity, ecs))
     const animalFactory = new AnimalFactory(ecs)
-    Array.from({ length: 3 }, (_, index) => index).forEach((rabbit) => {
+    Array.from({ length: 10 }, (_, index) => index).forEach((rabbit) => {
         animalFactory.create(SPECIES_ENUM.RABBIT, new Vector2(200, 500))
     })
     Array.from({ length: 2 }, (_, index) => index).forEach((rabbit) => {
-        animalFactory.create(SPECIES_ENUM.FOX, new Vector2(400, 500))
+        //animalFactory.create(SPECIES_ENUM.FOX, new Vector2(400, 500))
     })
-    Array.from({ length: 1 }, (_, index) => index).forEach((rabbit) => {
+    Array.from({ length: 2 }, (_, index) => index).forEach((rabbit) => {
         animalFactory.create(SPECIES_ENUM.BOAR, new Vector2(200, 500))
     })
     Array.from({ length: 3 }, (_, index) => index).forEach((rabbit) => {

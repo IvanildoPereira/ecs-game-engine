@@ -5,7 +5,7 @@ import { Scene } from "@lib/engine/Scene";
 import SpatialGrid from "@lib/systems/Physics/SpartialGrid";
 import { GridDebugger, ColliderDebugger, RaycastDebugger, SensorDebugger, UtilityAIDebugger, ContextSteeringDebugger } from "@lib/managers/DebuggerManager/Debuggers/index";
 import { loadLevel } from "../scripts/loadLevel";
-import { AnimationSystem } from "@lib/systems/AnimationSystem";
+import { AnimationSystem } from "@lib/systems/Animation/AnimationSystem";
 import { CameraMovementSystem } from "../System/CameraMovementSystem";
 import CharacterStateSytem from "../System/CharacterStateSytem";
 import CollisionSystem from "@lib/systems/CollisionSystem";
@@ -28,6 +28,9 @@ import { SensorSearcher } from "../adaptables/SensorObsticleSearcher";
 import { SeparationBehavior } from "@lib/systems/ContextSteering/behaviors/SeparationBehavior";
 import { PursueBehavior } from "@lib/systems/ContextSteering/behaviors/PursueBehavior";
 import { EvadeBehavior } from "@lib/systems/ContextSteering/behaviors/EvadeBehavior";
+import NeedsSystem from "../System/NeedSystem";
+import DeathSystem from "../System/DeathSystem";
+import HealthSystem from "../System/HealthSystem";
 
 export class Level1 extends Scene {
     private ecs = new ECS()
@@ -74,15 +77,24 @@ export class Level1 extends Scene {
             worldWidth: level_config.map_config.width,
             worldHeight: level_config.map_config.height
         }))
-        this.ecs.addSystem(new AnimationSystem())
-        this.ecs.addSystem(new AttackSystem())
-        this.ecs.addSystem(new DamageSystem())
-        this.ecs.addSystem(new CharacterStateSytem())
+
+
+
         this.ecs.addSystem(new SpatialGridSystem(this.spartialGrid))
 
         this.ecs.addSystem(new KeyboardControlSystem())
 
+        this.ecs.addSystem(new DamageSystem())
+        this.ecs.addSystem(new NeedsSystem())
+        this.ecs.addSystem(new HealthSystem())
+
+        this.ecs.addSystem(new AttackSystem())
         this.ecs.addSystem(new HitSystem())
+
+        this.ecs.addSystem(new AnimationSystem())
+        this.ecs.addSystem(new CharacterStateSytem())
+
+        this.ecs.addSystem(new DeathSystem())
 
         this.ecs.addSystem(new SensorSystem(this.spartialGrid))
         this.ecs.addSystem(new UtilityAiSystem())

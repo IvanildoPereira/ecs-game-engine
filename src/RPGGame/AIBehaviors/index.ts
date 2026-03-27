@@ -1,20 +1,30 @@
-import { Behavior } from "@lib/systems/UtilityAi/types";
+import { Behavior, UtilityCurvesFunctions } from "@lib/systems/UtilityAi/types";
 import { FleeComponent, MultiSensorComponent, RigidBodyComponent, WanderComponent, HungerComponent, IsRunning, TransformComponent, BiologicalComponent, IsAttacking, HealthComponent, PursueComponent, EvadeComponent, FollowComponent } from "../components/index";
 
 export const PredatorBehaviors: Behavior[] = [
     {
-        name: 'looking for food',
+        name: 'doing nothing',
         considerations: [
             {
-                name: "Hunger Level",
-                score: (args) => args.entity.getComponent(HungerComponent).value / 100,
-                curve: (x) => Math.pow(x, 2)
+                name: "relax",
+                score: (args) => 0.2,
+            }
+        ],
+        action: ({ entity, ecs }) => {
+            
+        }
+    },
+    {
+        name: 'Wandering arround',
+        considerations: [
+            {
+                name: "Relax",
+                score: (args) => 0.2,
             }
         ],
         action: ({ entity, ecs }) => {
             const [wanderComponent, rigidBody, isRunning, bio] = entity?.getComponents(WanderComponent, RigidBodyComponent, IsRunning, BiologicalComponent);
             if (isRunning) ecs.removeComponent(entity, IsRunning)
-            ecs.removeComponent(entity, new IsAttacking())
 
             if (wanderComponent) {
                 wanderComponent.weight = 0.5
@@ -27,8 +37,11 @@ export const PredatorBehaviors: Behavior[] = [
         considerations: [
             {
                 name: "Hunger Level",
-                score: (args) => args.entity.getComponent(HungerComponent).value / 100,
-                curve: (x) => Math.pow(x, 2)
+                score: (args) => {
+                    return args.entity.getComponent(HungerComponent).value / 100
+
+                },
+                curve: UtilityCurvesFunctions.sigmoid
             },
             {
                 name: "Identify Edible Prey",
@@ -90,7 +103,7 @@ export const PredatorBehaviors: Behavior[] = [
             );
 
             pursue.weight = 5
-            
+
 
             const target = pursue.target
 

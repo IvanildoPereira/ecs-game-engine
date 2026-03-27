@@ -5,6 +5,7 @@ export type AnimationData = {
   endFrame: number;
   frameTime: number;
   loop: boolean;
+  onFrameEvent?: Record<number, string[]>;
 };
 
 interface AnimationsConfig{
@@ -26,6 +27,10 @@ export default class AnimationComponent implements Component {
   get isFinished(): boolean {
     const anim = this.animations[this.current];
     return !anim.loop && this.currentFrame === anim.endFrame;
+  }
+
+  getAnimation(name: string): AnimationData | undefined{
+    return this.animations[name]
   }
 
   play(name: string) {

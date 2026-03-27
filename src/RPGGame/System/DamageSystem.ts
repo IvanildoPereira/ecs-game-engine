@@ -1,15 +1,17 @@
 import System, { SystemContext } from "@lib/engine/ecs/System";
 import DamageComponent from "../components/DamageComponent";
-import { HealthComponent } from "../components";
+import { HealthComponent, IsDying } from "../components";
 
 export default class DamageSystem extends System {
     componentsRequired = new Set<Function>([
         DamageComponent,
+        HealthComponent
     ]);
 
     update(args: SystemContext): void {
         this.getSystemEntities().forEach((entity) => {
             const [damage, health] = entity.getComponents(DamageComponent, HealthComponent);
+
 
             if (damage.delay > 0) {
                 damage.delay -= args.deltaTimeInMs;
@@ -18,11 +20,7 @@ export default class DamageSystem extends System {
 
             health.value -= damage.value;
 
-            this.ecs.removeComponent(entity, DamageComponent);
-
-            if (health.value <= 0) {
-                this.ecs.destroyEntity(entity);
-            }           
+            this.ecs.removeComponent(entity, DamageComponent);       
         });
     }
 }

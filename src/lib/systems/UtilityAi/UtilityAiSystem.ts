@@ -5,19 +5,19 @@ import { Behavior, UtiltiyAIArgs } from "./types";
 export default class UtilityAiSystem extends System {
     componentsRequired = new Set<Function>([UtilityAIComponent]);
 
-    public update({}: SystemContext): void {
+    public update({ deltaTime }: SystemContext): void {
         const entities = this.getSystemEntities()
         for (const entity of entities) {
             const ai = entity.getComponent(UtilityAIComponent);
             if (!ai) continue;
-            const now = Date.now();
-            
-            ai.currentBehavior?.action({entity, ecs: this.ecs})
 
-            if (ai.lastEvaluationTime &&
-                now - ai.lastEvaluationTime < (ai.evaluationInterval ?? 500)) {
-                continue;
-            }
+            ai.currentBehavior?.action({ entity, ecs: this.ecs })
+
+            ai.lastEvaluationTime += deltaTime;
+
+            if (ai.lastEvaluationTime < (ai.evaluationInterval ?? 0.5)) continue;
+            
+            ai.lastEvaluationTime = 0;
 
             if (ai.behaviors.length === 0) {
                 continue;
@@ -32,10 +32,8 @@ export default class UtilityAiSystem extends System {
             const best = scores.reduce((a, b) => a.score > b.score ? a : b);
 
             if (best.score > 0.1) {
-                ai.currentBehavior = best.behavior;   
+                ai.currentBehavior = best.behavior;
             }
-
-            ai.lastEvaluationTime = now;
         }
     }
 

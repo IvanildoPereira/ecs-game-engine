@@ -15,7 +15,7 @@ export default class StateComponent implements Component {
         this.current = initialState;
         this.previous = initialState;
         this.canInterrupt = canInterrupt;
-        this.lastChangeTime = performance.now() / 1000;
+        this.lastChangeTime = 0;
     }
 
     changeState(newState: string, canInterrupt = true) {
@@ -23,7 +23,7 @@ export default class StateComponent implements Component {
             this.previous = this.current;
             this.current = newState;
             this.canInterrupt = canInterrupt;
-            this.lastChangeTime = performance.now() / 1000;
+            this.lastChangeTime = 0;
         }
     }
 }

@@ -7,6 +7,7 @@ export { default as HitboxInfoComponent } from './HitboxInfoComponent';
 export { default as HungerComponent } from './HungerComponent';
 export { default as HealthComponent } from './HealthComponent';
 export { default as IsAttacking } from './IsAttacking';
+export { default as IsDying } from './IsDying';
 export { default as IsCollider } from './IsCollider';
 export { default as IsRunning } from './IsRunning';
 export { default as OwnerComponent } from './OwnerComponent';

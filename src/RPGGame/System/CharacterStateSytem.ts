@@ -1,6 +1,6 @@
 import System from "../../lib/engine/ecs/System";
 import DamageComponent from "../components/DamageComponent";
-import { AnimationComponent, IsAttacking, IsRunning, RigidBodyComponent, StateComponent, TransformComponent } from "../components/index";
+import { AnimationComponent, IsAttacking, IsDying, IsRunning, RigidBodyComponent, StateComponent, TransformComponent } from "../components/index";
 export default class CharacterStateSytem extends System {
     componentsRequired = new Set<Function>([StateComponent, TransformComponent, RigidBodyComponent]);
 
@@ -10,42 +10,35 @@ export default class CharacterStateSytem extends System {
 
     update(): void {
         this.getSystemEntities().forEach((entity) => {
-            const [ state, transform, rb, animationComponent, isRunning, isAttacking, damageComponent ] = entity.getComponents(
+            const [state, transform, rb, animationComponent, isRunning, isAttacking, isDying, damageComponent] = entity.getComponents(
                 StateComponent,
                 TransformComponent,
                 RigidBodyComponent,
                 AnimationComponent,
                 IsRunning,
                 IsAttacking,
+                IsDying,
                 DamageComponent
             )
+            
+            if (!state.canInterrupt) return;
 
             const dir = this.getDirectionSuffix(transform.facing);
-
             
+            let action = `STANDING_${dir}`;
 
-            let action = "STANDING";
-            let interruptible = true;
+            if (rb.velocity.length() > 0.1) action = isRunning ? `RUNNING_${dir}` : `WALKING_${dir}`;
+            if (damageComponent) action = `DAMAGING_${dir}`;
+            if (isAttacking) action = animationComponent.getAnimation(`ATTACKING_${dir}`) ? `ATTACKING_${dir}` : `RUNNING_${dir}`;
+            if (isDying) action = `DYING_${dir}`;
 
-            if (rb.velocity.length() > 0.1) {
-                action = isRunning ? "RUNNING" : "WALKING" ;
-            }
+            const canInterrupt = ![`ATTACKING_${dir}`, `DYING_${dir}`].includes(action)
 
-            if(isAttacking){
-                console.log('attacking')
-                let hasAnimation = animationComponent.animations[`ATTACKING_${dir}`]
-                action = hasAnimation ? `ATTACKING` : 'RUNNING'
-            }
-
-            if(damageComponent) action = `DAMAGING`
-            
-            const nextStateKey = action === "DIE" ? "DIE" : `${action}_${dir}`;
-
-            state.changeState(nextStateKey, interruptible);
+            state.changeState(action, canInterrupt);
         })
     }
 
-    private getDirectionSuffix(facing: {x: number, y: number}): string {
+    private getDirectionSuffix(facing: { x: number, y: number }): string {
         const angle = Math.atan2(facing.y, facing.x);
         if (angle > -Math.PI / 4 && angle <= Math.PI / 4) return "RIGHT";
         if (angle > Math.PI / 4 && angle <= 3 * Math.PI / 4) return "DOWN";

@@ -1,38 +1,28 @@
 import { IEntity } from "@lib/engine/ecs/Entity";
-import System from "../../lib/engine/ecs/System";
+import System, { SystemContext } from "../../lib/engine/ecs/System";
 import { BoxColliderComponent, HitboxInfoComponent, IsAttacking, OwnerComponent, StateComponent, TransformComponent } from "../components/index";
 import Vector2 from "@lib/systems/Physics/Vector2";
+import { eventBus } from "@lib/managers/EventBus";
+import { onAnimationEndEvent, onAnimationFrameEvent } from "@lib/systems/Animation/events";
 
 export default class AttackSystem extends System {
     componentsRequired = new Set<Function>([StateComponent, TransformComponent, IsAttacking]);
 
     constructor() {
         super();
-    }
 
-    update(): void {
-        const now = performance.now() / 1000;
-        this.getSystemEntities().forEach((entity) => {
-            const [state] = entity.getComponents(
-                StateComponent,
-            )
+        eventBus.subscribe(onAnimationFrameEvent, ({ entity, animation, event }) => {
+            if (event === 'attack:spawn_hitbox') this.spawnHitbox(entity);
+        });
 
-            const elapsed = now - state.lastChangeTime;
-
-            const ATTACK_DELAY = 0.6;
-            const ATTACK_COOLDOWN = 1;
-
-            if (
-                elapsed >= ATTACK_DELAY &&
-                elapsed < ATTACK_DELAY + 0.05
-            ) {
-                this.spawnHitbox(entity);
-            }
-
-            if (elapsed >= ATTACK_COOLDOWN) {
+        eventBus.subscribe(onAnimationEndEvent, ({ entity, animation }) => {
+            if (animation.startsWith("ATTACKING")) {
                 this.ecs.removeComponent(entity, IsAttacking);
             }
-        })
+        });
+    }
+
+    public update({}: SystemContext): void {
     }
 
     spawnHitbox(entity: IEntity) {

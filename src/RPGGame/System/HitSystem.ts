@@ -22,7 +22,7 @@ export default class HitSystem extends System {
 
             hitboxInfo.lifespan -= args.deltaTimeInMs;
 
-            if (hitboxInfo.lifespan <= 0) {
+            if (hitboxInfo.lifespan <= 0 || hitboxInfo.hasHit) {
                 this.ecs.destroyEntity(entity);
             }
         });
