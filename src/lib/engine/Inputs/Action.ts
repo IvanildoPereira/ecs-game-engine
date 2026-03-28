@@ -1,17 +1,27 @@
 import Vector2 from "@lib/systems/Physics/Vector2";
 
-export class Action {
+export type ActionState = "START" | "HOLD" | "END";
+
+export interface IActionOptions {
   name: string;
   type: string;
-  pos: Vector2;
+  position?: Vector2 | null;
+  payload?: any;
+  state?: ActionState;
+}
 
-  constructor(name: string, type: string, pos: Vector2 = new Vector2(0, 0)) {
-    this.name = name;
-    this.type = type;
-    this.pos = pos;
-  }
+export class Action {
+  public readonly name: string;
+  public readonly type: string;
+  public readonly position: Vector2 | null;
+  public readonly payload: any;
+  public readonly state: ActionState;
 
-  toString(): string {
-    return `Action(name: ${this.name}, type: ${this.type}, pos: (${this.pos.x}, ${this.pos.y}))`;
+  constructor(options: IActionOptions) {
+    this.name = options.name;
+    this.type = options.type;
+    this.position = options.position ?? null;
+    this.payload = options.payload ?? {};
+    this.state = options.state ?? "START";
   }
 }

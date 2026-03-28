@@ -86,6 +86,12 @@ export default class Vector2 {
         const dy = this.y - v.y;
         return Math.sqrt(dx * dx + dy * dy);
     }
+    
+    clamp(min: Vector2, max: Vector2): Vector2 {
+        this.x = Math.max(min.x, Math.min(max.x, this.x));
+        this.y = Math.max(min.y, Math.min(max.y, this.y));
+        return this;
+    }
 
     // Reset to zero
     zero(): Vector2 {

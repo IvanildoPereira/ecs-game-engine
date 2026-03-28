@@ -5,9 +5,10 @@ import TransformComponent from "@lib/components/TransformComponent";
 import { eventBus } from "@lib/managers/EventBus";
 import { onEntityDestroyedEvent } from "@lib/engine/ecs/events";
 import { IEntity } from "@lib/engine/ecs/Entity";
+import { RigidBodyComponent } from "@lib/components";
 
 export default class SpatialGridSystem extends System {
-    componentsRequired = new Set<Function>([TransformComponent, BoxColliderComponent]);
+    componentsRequired = new Set<Function>([TransformComponent, RigidBodyComponent, BoxColliderComponent]);
     private spatialGrid: SpatialGrid;
     private pendingRemoval = new Set<IEntity>();
     constructor(spatialGrid: SpatialGrid) {

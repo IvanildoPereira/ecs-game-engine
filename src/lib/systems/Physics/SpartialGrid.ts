@@ -18,6 +18,14 @@ export default class SpatialGrid {
     configs && this.init(configs);
   }
 
+  public getGridSize(): { rows: number, columns: number, cellSize: number } {
+    return {
+      rows: this.rows,
+      columns: this.columns,
+      cellSize: this.size
+    }
+  }
+
   public init(configs: SpatialGridConfig): void {
     this.rows = configs.rows;
     this.columns = configs.columns;
@@ -101,6 +109,18 @@ export default class SpatialGrid {
     }
 
     return Array.from(entitiesSet);
+  }
+
+  isAreaFree(transform: TransformComponent, filterFn?: (entity: IEntity) => boolean): boolean {
+    const { startX, startY, endX, endY } = this.getCells(transform);
+    for (let y = startY; y < endY; y++) {
+      for (let x = startX; x < endX; x++) {
+        for (const entity of this.grid[x][y]) {
+          if (!filterFn || filterFn(entity)) return false;
+        }
+      }
+    }
+    return true;
   }
 
   clear(): void {

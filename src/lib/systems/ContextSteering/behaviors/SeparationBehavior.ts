@@ -23,7 +23,7 @@ export class SeparationBehavior implements SteeringBehavior {
             if (distance === 0 || distance > separation.radius) continue;
 
             const strength = separation.weight * (1 - distance / separation.radius);
-            contextMap.addInterest(away.normalize(), strength * .2);
+            //contextMap.addInterest(away.normalize(), strength);
             contextMap.addDanger(away.normalize().multiplyScalar(-1), strength);
         }
     }

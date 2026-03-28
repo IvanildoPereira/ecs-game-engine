@@ -1,23 +1,35 @@
 import { GameEngine } from "./GameEngine";
+import { Action } from "./Inputs/Action";
+import { InputBinding, InputManager } from "./Inputs/InputManager";
 
 export abstract class Scene {
   protected game: GameEngine;
-  private actionMap: Map<string, string> = new Map();
+  private inputManager: InputManager = new InputManager();
 
   constructor(gameEngine: GameEngine) {
     this.game = gameEngine;
+
+    this.inputManager.onAction((action: Action) => {
+      this.onAction(action);
+    });
   }
   
   public abstract update(deltaTime: number): void;
 
   public abstract render(ctx: CanvasRenderingContext2D): void;
 
-  registerAction(key: string, actionName: string): void {
-    this.actionMap.set(key, actionName);
+  protected setupActions(actions: InputBinding[]): void {
+    this.inputManager.setup(actions);
   }
 
-  getActionMap(): Map<string, string> {
-    return this.actionMap;
+  protected registerAction(actionName: string, keys: string[]): void {
+    this.inputManager.bind(actionName, keys);
+  }
+
+  protected abstract onAction(action: Action): void;
+
+  public getInputManager(): InputManager {
+    return this.inputManager;
   }
 }
 

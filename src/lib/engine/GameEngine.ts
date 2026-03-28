@@ -1,9 +1,5 @@
-import { eventBus } from "../managers/EventBus";
-import { Action } from "./Inputs/Action";
-import { KeyboardInput } from "./Inputs/KeyboardInput";
 import { Scene } from "./Scene";
-import { KeyBoardEvent, MouseInputEvent } from "./Inputs/events";
-import { MouseInput } from "./Inputs/MouseInput";
+import { Action } from "./Inputs/Action";
 
 interface IGameConfig {
     canvas_id: string,
@@ -30,6 +26,9 @@ export class GameEngine {
     public readonly timeStep: number;
     private rafId: number | null;
     private isRunning: boolean;
+    private isPaused: boolean = false;
+    private isStepMode: boolean = false;
+    private shouldStep: boolean = false;
 
     get ctx() {
         return this._ctx
@@ -54,7 +53,6 @@ export class GameEngine {
         ) : new Map();
 
         this.currentSceneName = configs.current_scene ? configs.current_scene.name : '';
-        this.input();
     }
 
     private currentScene(): Scene | undefined {
@@ -73,23 +71,18 @@ export class GameEngine {
         }
     }
 
-    private input(){
-        new KeyboardInput((action) => {
-            const sceneActionName = this.currentScene()?.getActionMap().get(action.name)
-            if (!sceneActionName) return;
-
-            eventBus.emit(KeyBoardEvent, new KeyBoardEvent(new Action(sceneActionName, action.type)))
-        });
-        new MouseInput(this.canvas, (action) => {
-            eventBus.emit(MouseInputEvent, new MouseInputEvent(action))
-        })
+    public handleInput(rawAction: Action): void {
+        const scene = this.currentScene();
+        if (scene) {
+            scene.getInputManager().handleRaw(rawAction);
+        }
     }
 
     private render(): void {
         const scene = this.currentScene();
         if (scene) {
             scene.render(this.ctx);
-        }    
+        }
     }
 
     private mainLoop = (timestamp: number): void => {
@@ -98,17 +91,12 @@ export class GameEngine {
         const deltaTime = timestamp - this.lastFrameTime;
         this.lastFrameTime = timestamp;
 
-        // Accumulate all the time since the last frame.
-        this.accumulatedTime += deltaTime;
-
-        // Fixed time step updates.
-        // If there's enough accumulated time to run one or more fixed updates, run them.
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.ctx.save();
-                
-        while (this.accumulatedTime >= this.timeStep) {
-            this.update(this.timeStep); // Here, we pass the fixed time step size.
-            this.accumulatedTime -= this.timeStep;
+
+        if (!this.isPaused) {
+            if (this.isStepMode) this.runStepUpdate();
+            else this.runNormalUpdate(deltaTime);
         }
 
         this.render();
@@ -131,4 +119,26 @@ export class GameEngine {
         }
         this.isRunning = false;
     }
+
+    private runNormalUpdate(deltaTime: number): void {
+        this.accumulatedTime += deltaTime;
+        while (this.accumulatedTime >= this.timeStep) {
+            this.update(this.timeStep); // Here, we pass the fixed time step size.
+            this.accumulatedTime -= this.timeStep;
+        }
+    }
+
+    private runStepUpdate(): void {
+        if (this.shouldStep) {
+            this.update(this.timeStep);
+            this.shouldStep = false;
+        }
+    }
+
+    public pause(): void { this.isPaused = true; }
+    public resume(): void { this.isPaused = false; }
+    public togglePause(): void { this.isPaused = !this.isPaused; }
+    public isStepModeEnabled(): boolean { return this.isStepMode; }
+    public toggleStepMode(): void { this.isStepMode = !this.isStepMode; }
+    public nextFrame(): void { this.shouldStep = true; }
 }

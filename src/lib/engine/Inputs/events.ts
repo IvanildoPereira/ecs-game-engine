@@ -1,11 +1,6 @@
 import { Action } from "@lib/engine/Inputs/Action";
-
-class KeyBoardEvent {
+class InputEvent {
    constructor(public action: Action) {}
 }
 
-class MouseInputEvent {
-   constructor(public action: Action) {}
-}
-
-export { KeyBoardEvent, MouseInputEvent };
+export { InputEvent };

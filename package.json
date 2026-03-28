@@ -2,7 +2,6 @@
   "name": "state_machine_game",
   "version": "1.0.0",
   "description": "",
-  "main": "webpack.config.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
