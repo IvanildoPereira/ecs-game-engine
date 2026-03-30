@@ -104,8 +104,7 @@ export class AnimalFactory {
                 requiresLineOfSight: true,
                 fovAngle: 180,
                 filter: (entity: IEntity) => {
-                    const rb = entity.getComponent(RigidBodyComponent);
-                    return rb?.isStatic === false;
+                    return entity.hasComponent(BiologicalComponent);
                 },
             },
             {

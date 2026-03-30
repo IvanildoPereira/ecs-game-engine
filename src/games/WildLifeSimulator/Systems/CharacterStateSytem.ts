@@ -1,4 +1,4 @@
-import System from "../../lib/engine/ecs/System";
+import System from "../../../lib/engine/ecs/System";
 import DamageComponent from "../components/DamageComponent";
 import { AnimationComponent, BiologicalComponent, IsAttacking, IsDying, IsRunning, RigidBodyComponent, StateComponent, TransformComponent } from "../components/index";
 export default class CharacterStateSytem extends System {

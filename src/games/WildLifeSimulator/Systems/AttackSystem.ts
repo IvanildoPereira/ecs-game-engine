@@ -1,5 +1,5 @@
 import { IEntity } from "@lib/engine/ecs/Entity";
-import System, { SystemContext } from "../../lib/engine/ecs/System";
+import System, { SystemContext } from "../../../lib/engine/ecs/System";
 import { BoxColliderComponent, HitboxInfoComponent, IsAttacking, OwnerComponent, StateComponent, TransformComponent } from "../components/index";
 import Vector2 from "@lib/math/Vector2";
 import { eventBus } from "@lib/managers/EventBus";

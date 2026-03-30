@@ -18,7 +18,7 @@ export const FoodInRangeConsideration: Consideration = {
     score: ({ entity }) => {
         const [pursue, bio] = entity.getComponents(PursueComponent, BiologicalComponent);
         if (isDestroyed(pursue.target)) return 0;
-        if (!pursue.target!.getComponent(FoodComponent)) return 0;
+        if (!pursue.target!.hasComponent(FoodComponent)) return 0;
         if(!bio.eats.includes(pursue.target!.getComponent(FoodComponent)?.type)) return 0;
         const dist = entity.getComponent(TransformComponent).getCenter()
             .distance(pursue.target!.getComponent(TransformComponent).getCenter());
@@ -32,7 +32,7 @@ export const preyInVisionConsideration: Consideration = {
         const bio = entity.getComponent(BiologicalComponent);
         const vision = entity.getComponent(MultiSensorComponent)?.getSensor('vision');
         const target = vision?.detectedEntities.find(d =>
-            (bio.preys.includes(d.entity.getComponent(BiologicalComponent)?.specie) && !d.entity.getComponent(FoodComponent)) ||
+            (bio.preys.includes(d.entity.getComponent(BiologicalComponent)?.specie) && !d.entity.hasComponent(FoodComponent)) ||
             bio.eats.includes(d.entity.getComponent(FoodComponent)?.type)
         );
         return target ? 0.8 : 0;
@@ -56,7 +56,7 @@ export const targetInAttackRange = (range: number = 30): Consideration => ({
     score: ({ entity }) => {
         const pursue = entity.getComponent(PursueComponent);
         if (isDestroyed(pursue.target)) return 0;
-        if (pursue.target!.getComponent(FoodComponent)) return 0;
+        if (pursue.target!.hasComponent(FoodComponent)) return 0;
         const dist = entity.getComponent(TransformComponent).getCenter()
             .distance(pursue.target!.getComponent(TransformComponent).getCenter());
         return dist < range ? 1 : 0;

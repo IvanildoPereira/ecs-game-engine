@@ -102,7 +102,6 @@ export class Level1 extends Scene {
     }
 
     protected onAction(action: Action): void {
-        console.log('Action received in scene:', action);
         eventBus.emit(InputEvent, new InputEvent(action))
         if (action.name === 'TOGGLE_PAUSE' && action.state === 'START') {
             this.game.togglePause();
@@ -128,7 +127,7 @@ export class Level1 extends Scene {
 
         this.ecs.addSystem(new SpatialGridSystem(this.spartialGrid))
 
-        this.ecs.addSystem(new CameraFollowSystem())
+        //this.ecs.addSystem(new CameraFollowSystem())
 
         this.ecs.addSystem(new KeyboardControlSystem())
 
@@ -175,7 +174,7 @@ export class Level1 extends Scene {
             isActive: false
         }))
         debuggerManager.addDebugger(new ColliderDebugger(false))
-        debuggerManager.addDebugger(new ContextSteeringDebugger(false))
+        debuggerManager.addDebugger(new ContextSteeringDebugger(true))
         debuggerManager.addDebugger(new SensorDebugger(false))
         debuggerManager.addDebugger(new UtilityAIDebugger(false))
         debuggerManager.addDebugger(new RaycastDebugger(false))

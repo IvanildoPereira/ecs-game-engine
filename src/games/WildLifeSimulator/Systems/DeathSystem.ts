@@ -1,5 +1,5 @@
 import { eventBus } from "@lib/managers/EventBus";
-import System, { SystemContext } from "../../lib/engine/ecs/System";
+import System, { SystemContext } from "../../../lib/engine/ecs/System";
 import { FoodComponent, HungerComponent, IsDying, MultiSensorComponent, RigidBodyComponent, StateComponent, UtilityAIComponent } from "../components/index";
 import { onAnimationEndEvent } from "@lib/systems/Animation/events";
 import { FOOD_ENUM } from "../bio";

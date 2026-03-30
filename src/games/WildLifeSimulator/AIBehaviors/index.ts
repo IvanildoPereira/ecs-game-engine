@@ -1,5 +1,5 @@
 import { Behavior } from "@lib/systems/UtilityAi/types";
-import { FleeComponent, MultiSensorComponent, RigidBodyComponent, WanderComponent, HungerComponent, IsRunning, TransformComponent, BiologicalComponent, IsAttacking, HealthComponent, PursueComponent, EvadeComponent, FollowComponent, FoodComponent, IsEating } from "../components/index";
+import { FleeComponent, MultiSensorComponent, RigidBodyComponent, WanderComponent, BiologicalComponent, IsAttacking, PursueComponent, EvadeComponent, FoodComponent, IsEating } from "../components/index";
 import { isDestroyed } from "@lib/engine/ecs/utils";
 import { FoodInRangeConsideration, HungerConsideration, predatorInVisionConsideration, preyInVisionConsideration, targetInAttackRange, WanderingConsideration } from "./considerations";
 
@@ -11,7 +11,6 @@ export const PredatorBehaviors: Behavior[] = [
         ],
         action: ({ entity, ecs }) => {
             const [wander, rb, bio] = entity.getComponents(WanderComponent, RigidBodyComponent, BiologicalComponent);
-            ecs.removeComponent(entity, IsRunning);
             ecs.removeComponent(entity, IsAttacking);
             wander.weight = 0.5;
             rb.maxSpeed = bio.baseSpeed;
@@ -23,7 +22,7 @@ export const PredatorBehaviors: Behavior[] = [
             HungerConsideration,
             preyInVisionConsideration,
         ],
-        action: ({ entity, ecs }) => {
+        action: ({ entity }) => {
             const [multiSensor, pursue, bio, rb] = entity.getComponents(
                 MultiSensorComponent, PursueComponent, BiologicalComponent, RigidBodyComponent
             );
@@ -40,7 +39,6 @@ export const PredatorBehaviors: Behavior[] = [
             pursue.target = target;
             pursue.weight = 5;
             rb.maxSpeed = bio.maxSpeed;
-            ecs.addComponent(entity, new IsRunning());
         }
     },
     {
@@ -59,7 +57,6 @@ export const PredatorBehaviors: Behavior[] = [
                 return;
             }
 
-            ecs.removeComponent(entity, IsRunning);
             rb.maxSpeed = bio.baseSpeed;
             ecs.addComponent(entity, new IsAttacking());
         }
@@ -78,7 +75,6 @@ export const PredatorBehaviors: Behavior[] = [
                 return;
             }
 
-            ecs.removeComponent(entity, IsRunning);
             ecs.removeComponent(entity, IsAttacking);
             ecs.addComponent(entity, new IsEating(pursue.target!));
         }
@@ -92,8 +88,7 @@ export const PreyBehaviors: Behavior[] = [
             WanderingConsideration
         ],
         action: ({ entity, ecs }) => {
-            const [wanderComponent, rigidBody, isRunning, bio] = entity?.getComponents(WanderComponent, RigidBodyComponent, IsRunning, BiologicalComponent);
-            if (isRunning) ecs.removeComponent(entity, IsRunning)
+            const [wanderComponent, rigidBody, bio] = entity?.getComponents(WanderComponent, RigidBodyComponent, BiologicalComponent);
 
             if (wanderComponent) {
                 wanderComponent.weight = 0.5
@@ -155,7 +150,6 @@ export const PreyBehaviors: Behavior[] = [
             pursue.target = target;
             pursue.weight = 5;
             rb.maxSpeed = bio.maxSpeed;
-            ecs.addComponent(entity, new IsRunning());
         }
     },
     {
@@ -172,7 +166,6 @@ export const PreyBehaviors: Behavior[] = [
                 return;
             }
 
-            ecs.removeComponent(entity, IsRunning);
             ecs.removeComponent(entity, IsAttacking);
             ecs.addComponent(entity, new IsEating(pursue.target!));
         }

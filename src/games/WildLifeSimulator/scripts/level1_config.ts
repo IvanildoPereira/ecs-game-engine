@@ -1,4 +1,4 @@
-import { IEntity } from "../../lib/engine/ecs/Entity";
+import { IEntity } from "../../../lib/engine/ecs/Entity";
 import { RigidBodyComponent } from "../components";
 import { Animations, MapsSpots, Sprites, Tiles } from '../assets'
 import { InputBinding } from "@lib/engine/Inputs/InputManager";

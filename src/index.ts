@@ -1,9 +1,8 @@
 import { GameEngine } from "./lib/engine/GameEngine"
-import { Level1 } from "./WildLifeSimulator/scenes/Level1"
-import { KeyboardInput } from "@lib/engine/Inputs/KeyboardInput";
-import { GamepadInput } from "@lib/engine/Inputs/GamepadInput";
-import { MouseInput } from "@lib/engine/Inputs/MouseInput";
+import { Level1 } from "./games/WildLifeSimulator/scenes/Level1"
+import { GamepadInput, KeyboardInput, MouseInput } from "@lib/engine/Inputs";
 import '../style.css'
+
 
 
 const WildLifeSimulator = new GameEngine({
