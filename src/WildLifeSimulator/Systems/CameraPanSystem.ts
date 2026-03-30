@@ -5,9 +5,9 @@ import { Action } from "@lib/engine/Inputs/Action";
 import { InputEvent } from "@lib/engine/Inputs/events";
 import { CameraComponent, TransformComponent } from "../components";
 import { CameraMode } from "../components/CameraComponent";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 
-export class CameraPanSystem extends System {
+export default class CameraPanSystem extends System {
   componentsRequired = new Set<Function>([CameraComponent, TransformComponent]);
 
   constructor() {

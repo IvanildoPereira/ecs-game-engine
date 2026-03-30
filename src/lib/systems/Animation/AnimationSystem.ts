@@ -3,7 +3,7 @@ import System, { SystemContext } from "../../engine/ecs/System";
 import { eventBus } from "@lib/managers/EventBus";
 import { onAnimationEndEvent, onAnimationFrameEvent } from "./events";
 
-export class AnimationSystem extends System {
+export default class AnimationSystem extends System {
     componentsRequired = new Set<Function>([SpriteComponent, StateComponent, AnimationComponent]);
 
     constructor() {

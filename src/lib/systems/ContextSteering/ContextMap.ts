@@ -1,4 +1,4 @@
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 
 export class ContextMap {
     numDirections: number;

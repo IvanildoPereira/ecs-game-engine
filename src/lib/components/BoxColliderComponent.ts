@@ -1,5 +1,5 @@
 import Component from "@lib/engine/ecs/Component";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 
 interface BoxColliderConfigs {
     size?: { x: number, y: number };

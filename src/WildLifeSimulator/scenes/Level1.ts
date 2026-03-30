@@ -1,45 +1,51 @@
 import { debuggerManager } from "@lib/managers/DebuggerManager/index";
-import ECS from "@lib/engine/ecs/ECS";
-import { GameEngine } from "@lib/engine/GameEngine";
-import { Scene } from "@lib/engine/Scene";
+import {
+    Action,
+    ECS,
+    eventBus,
+    GameEngine,
+    InputEvent,
+    Scene,
+} from "@lib";
+import Vector2 from "@lib/math/Vector2";
 import SpatialGrid from "@lib/systems/Physics/SpartialGrid";
+import {
+    AvoidanceBehavior,
+    EvadeBehavior,
+    FleeBehavior,
+    PursueBehavior,
+    SeekBehavior,
+    SeparationBehavior,
+    WanderBehavior,
+} from "@lib/systems/ContextSteering/behaviors";
 import { GridDebugger, ColliderDebugger, RaycastDebugger, SensorDebugger, UtilityAIDebugger, ContextSteeringDebugger } from "@lib/managers/DebuggerManager/Debuggers/index";
 import { loadLevel } from "../scripts/loadLevel";
-import { AnimationSystem } from "@lib/systems/Animation/AnimationSystem";
-import CharacterStateSytem from "../Systems/CharacterStateSytem";
-import CollisionSystem from "@lib/systems/CollisionSystem";
-import { KeyboardControlSystem } from "../Systems/KeyboardControlSystem";
-import PhysicsSystem from "@lib/systems/Physics/PhysicsSystem";
-import SensorSystem from "@lib/systems/SensorSystem";
-import SpatialGridSystem from "@lib/systems/SpatialGridSystem";
-import { SpriteRenderSystem } from "@lib/systems/SpriteRenderSystem";
-import UtilityAiSystem from "@lib/systems/UtilityAi/UtilityAiSystem";
 import { level_config } from "../scripts/level1_config";
-import AttackSystem from "../Systems/AttackSystem";
-import HitSystem from "../Systems/HitSystem";
-import DamageSystem from "../Systems/DamageSystem";
-import ContextSteeringSystem from "@lib/systems/ContextSteering/ContextSteeringSystem";
-import { WanderBehavior } from "@lib/systems/ContextSteering/behaviors/WanderBehavior";
-import { FleeBehavior } from "@lib/systems/ContextSteering/behaviors/FleeBehavior";
-import { SeekBehavior } from "@lib/systems/ContextSteering/behaviors/SeekBehavior";
-import { AvoidanceBehavior } from "@lib/systems/ContextSteering/behaviors/AvoidanceBehavior";
 import { SensorSearcher } from "../adaptables/SensorObsticleSearcher";
-import { SeparationBehavior } from "@lib/systems/ContextSteering/behaviors/SeparationBehavior";
-import { PursueBehavior } from "@lib/systems/ContextSteering/behaviors/PursueBehavior";
-import { EvadeBehavior } from "@lib/systems/ContextSteering/behaviors/EvadeBehavior";
-import NeedsSystem from "../Systems/NeedSystem";
-import DeathSystem from "../Systems/DeathSystem";
-import HealthSystem from "../Systems/HealthSystem";
-import EatingSystem from "../Systems/EatingSystem";
-import { Action } from "@lib/engine/Inputs/Action";
-import { eventBus } from "@lib/managers/EventBus";
-import { InputEvent } from "@lib/engine/Inputs/events";
-import { CameraRenderSystem } from "../Systems/CameraRenderSystem";
-import { CameraPanSystem } from "../Systems/CameraPanSystem";
+import {
+    AnimationSystem,
+    AttackSystem,
+    BehaviorIconSystem,
+    CameraFollowSystem,
+    CameraPanSystem,
+    CameraRenderSystem,
+    CharacterStateSytem,
+    CollisionSystem,
+    ContextSteeringSystem,
+    DamageSystem,
+    DeathSystem,
+    EatingSystem,
+    HealthSystem,
+    HitSystem,
+    KeyboardControlSystem,
+    NeedsSystem,
+    PhysicsSystem,
+    SensorSystem,
+    SpatialGridSystem,
+    SpriteRenderSystem,
+    UtilityAiSystem,
+} from "../Systems";
 import { CameraComponent, TransformComponent } from "../components";
-import Vector2 from "@lib/systems/Physics/Vector2";
-import { CameraFollowSystem } from "../Systems/CameraFollowSystem";
-import { BehaviorIconSystem } from "../Systems/BehaviorIconSystem";
 
 export class Level1 extends Scene {
     private ecs = new ECS()
@@ -174,4 +180,4 @@ export class Level1 extends Scene {
         debuggerManager.addDebugger(new UtilityAIDebugger(false))
         debuggerManager.addDebugger(new RaycastDebugger(false))
     }
-} 
+}

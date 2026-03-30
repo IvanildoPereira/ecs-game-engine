@@ -25,7 +25,7 @@ const ICON_SIZE = 14;
 const ICON_OFFSET_Y = 10;
 const ICON_GAP = 16;
 
-export class BehaviorIconSystem extends System {
+export default class BehaviorIconSystem extends System {
   componentsRequired = new Set<Function>([BiologicalComponent, TransformComponent]);
 
   constructor() {

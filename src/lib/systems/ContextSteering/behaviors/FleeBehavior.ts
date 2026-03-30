@@ -1,5 +1,5 @@
 import ECS from "@lib/engine/ecs/ECS";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 import { FleeComponent, TransformComponent } from "@lib/components/index";
 import { HandlerArgs, SteeringBehavior } from "../types";
 

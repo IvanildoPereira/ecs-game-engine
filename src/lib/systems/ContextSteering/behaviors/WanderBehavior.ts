@@ -1,4 +1,4 @@
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 import { TransformComponent, WanderComponent } from "@lib/components/index";
 import { HandlerArgs, SteeringBehavior } from "../types";
 

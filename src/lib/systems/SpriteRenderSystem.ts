@@ -1,6 +1,6 @@
 import System, { SystemContext } from "@lib/engine/ecs/System";
 import { SpriteComponent, TransformComponent } from "@lib/components/index";
-export class SpriteRenderSystem extends System {
+export default class SpriteRenderSystem extends System {
   componentsRequired = new Set<Function>([SpriteComponent, TransformComponent]);
 
   constructor() {

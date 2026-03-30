@@ -1,6 +1,6 @@
 import ECS from "@lib/engine/ecs/ECS";
 import { IEntity } from "@lib/engine/ecs/Entity";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 import { IBio, SPECIES_ENUM, SPECIES_TEMPLATES } from "../bio";
 import { AnimationComponent, AvoidanceComponent, BiologicalComponent, BoxColliderComponent, ContextDebugComponent, EvadeComponent, FleeComponent, FollowComponent, HealthComponent, HungerComponent, MultiSensorComponent, PursueComponent, RigidBodyComponent, SeparationComponent, SpriteComponent, StateComponent, TransformComponent, UtilityAIComponent, WanderComponent } from "../components";
 import { resourceManager } from "@lib/managers/ResourceManager";

@@ -2,11 +2,11 @@ import { IEntity } from "@lib/engine/ecs/Entity";
 import System from "@lib/engine/ecs/System";
 import { eventBus } from "@lib/managers/EventBus";
 import { Action } from "@lib/engine/Inputs/Action";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 import { ControlledCharacterComponent, MultiSensorComponent, RigidBodyComponent } from "../components/index";
 import { InputEvent } from "@lib/engine/Inputs/events";
 
-export class KeyboardControlSystem extends System {
+export default class KeyboardControlSystem extends System {
     componentsRequired = new Set<Function>([ControlledCharacterComponent, RigidBodyComponent]);
 
     private directions: Record<string, Vector2> = {

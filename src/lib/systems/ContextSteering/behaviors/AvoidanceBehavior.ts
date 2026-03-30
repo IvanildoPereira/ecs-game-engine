@@ -1,4 +1,4 @@
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 import { TransformComponent, AvoidanceComponent, BoxColliderComponent } from "@lib/components/index";
 import { IEntitySearcher, HandlerArgs, SteeringBehavior } from "../types";
 

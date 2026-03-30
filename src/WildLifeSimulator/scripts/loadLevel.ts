@@ -4,7 +4,7 @@ import * as ComponentList from "../components/index";
 import { ILevelConfig } from "./level1_config";
 import { AnimalFactory } from "../factory/AnimalFactory";
 import { PLANTS_SPECIES_TEMPLATES, SPECIES_TEMPLATES } from "../bio";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 import { MapsSpots } from "../assets";
 import SpatialGrid from "@lib/systems/Physics/SpartialGrid";
 import { trySpawn } from "../utils";

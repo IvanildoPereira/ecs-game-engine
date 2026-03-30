@@ -1,5 +1,5 @@
 import Component from "../engine/ecs/Component";
-import Vector2 from "../systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 
 export interface SteeringRayData {
     dir: Vector2; 

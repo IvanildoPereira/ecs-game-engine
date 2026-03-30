@@ -1,4 +1,4 @@
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 import { Action, ActionState } from "./Action";
 
 export class MouseInput {

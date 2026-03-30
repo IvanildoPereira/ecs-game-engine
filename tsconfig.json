@@ -9,6 +9,7 @@
     "baseUrl": ".",
     "paths": {
       "@assets/*": ["src/assets/*"],
+      "@lib": ["src/lib/index.ts"],
       "@lib/*": ["src/lib/*"]
     },
 

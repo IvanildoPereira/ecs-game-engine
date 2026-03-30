@@ -1,6 +1,6 @@
 import { IEntity } from "@lib/engine/ecs/Entity";
-import Vector2 from "./Vector2";
 import { TransformComponent, BoxColliderComponent } from "@lib/components";
+import Vector2 from "@lib/math/Vector2";
 
 export type RaycastHit = {
   point: Vector2;

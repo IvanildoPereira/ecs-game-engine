@@ -1,4 +1,4 @@
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 import { FOOD_ENUM, PLANT_SPECIES_ENUM, PLANTS_SPECIES_TEMPLATES } from "../bio";
 import { IEntity } from "@lib/engine/ecs/Entity";
 import ECS from "@lib/engine/ecs/ECS";

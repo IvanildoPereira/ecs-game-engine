@@ -1,6 +1,6 @@
 import { BaseDebugger, DebuggerArgs } from "../index";
 import { TransformComponent, ContextDebugComponent } from "@lib/components/index";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 
 export default class ContextSteeringDebugger extends BaseDebugger {
     constructor(isActive = true) {

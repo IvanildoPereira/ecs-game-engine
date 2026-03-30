@@ -1,9 +1,9 @@
 import System, { SystemContext } from "@lib/engine/ecs/System";
 import { CameraComponent, CameraFollowComponent, TransformComponent } from "../components/index";
 import { CameraMode } from "../components/CameraComponent";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 
-export class CameraFollowSystem extends System {
+export default class CameraFollowSystem extends System {
   componentsRequired = new Set<Function>([TransformComponent, CameraFollowComponent]);
 
   update({ deltaTime }: SystemContext): void {

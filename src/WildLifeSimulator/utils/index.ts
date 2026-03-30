@@ -1,6 +1,6 @@
 import { TransformComponent } from "@lib/components";
 import SpatialGrid from "@lib/systems/Physics/SpartialGrid";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 
 export const trySpawn = (grid: SpatialGrid, size: Vector2, maxAttempts = 50) => {
   const worldSize = grid.getGridSize();

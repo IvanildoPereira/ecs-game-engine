@@ -1,6 +1,6 @@
 import { ComponentClass, IEntity } from "@lib/engine/ecs/Entity";
 import System from "@lib/engine/ecs/System";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 import {
     TransformComponent,
     RigidBodyComponent,

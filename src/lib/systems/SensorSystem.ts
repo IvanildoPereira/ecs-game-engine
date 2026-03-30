@@ -2,7 +2,7 @@ import { BoxColliderComponent, MultiSensorComponent, RigidBodyComponent, Transfo
 import { IEntity } from "@lib/engine/ecs/Entity";
 import System from "@lib/engine/ecs/System";
 import SpatialGrid from "@lib/systems/Physics/SpartialGrid";
-import Vector2 from "@lib/systems/Physics/Vector2";
+import Vector2 from "@lib/math/Vector2";
 import { raycast } from "@lib/systems/Physics/raycast";
 
 export default class SensorSystem extends System {

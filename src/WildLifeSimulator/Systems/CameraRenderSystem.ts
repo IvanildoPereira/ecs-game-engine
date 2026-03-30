@@ -6,7 +6,7 @@ interface CameraRenderSystemConfig {
     ctx: CanvasRenderingContext2D;
 }
 
-export class CameraRenderSystem extends System {
+export default class CameraRenderSystem extends System {
     componentsRequired = new Set<Function>([CameraComponent, TransformComponent]);
 
     private ctx: CanvasRenderingContext2D;
