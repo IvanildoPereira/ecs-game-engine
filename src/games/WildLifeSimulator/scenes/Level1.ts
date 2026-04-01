@@ -35,6 +35,7 @@ import {
     ContextSteeringSystem,
     DamageSystem,
     DeathSystem,
+    DrinkingSystem,
     EatingSystem,
     HealthSystem,
     HitSystem,
@@ -133,8 +134,10 @@ export class Level1 extends Scene {
         this.ecs.addSystem(new KeyboardControlSystem())
 
         this.ecs.addSystem(new EatingSystem())
+        this.ecs.addSystem(new DrinkingSystem())
         this.ecs.addSystem(new DamageSystem())
         this.ecs.addSystem(new NeedsSystem())
+
         this.ecs.addSystem(new HealthSystem())
 
         this.ecs.addSystem(new AttackSystem())

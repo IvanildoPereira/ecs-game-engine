@@ -16,7 +16,7 @@ export default class TransformComponent implements Component {
 
     constructor(configs: trasformConfigs) {
         this.position = new Vector2(configs?.position?.x, configs?.position?.y);
-        this.facing = new Vector2(configs?.position?.x, configs?.position?.y);
+        this.facing = new Vector2(configs?.facing?.x ?? 0, configs?.facing?.y ?? 1); 
         this.size = new Vector2(configs?.size?.x, configs?.size?.y);
         this.scale = configs.scale ?? 1;
     }

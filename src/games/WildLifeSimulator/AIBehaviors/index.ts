@@ -2,20 +2,10 @@ import { Behavior } from "@lib/systems/UtilityAi/types";
 import { FleeComponent, MultiSensorComponent, RigidBodyComponent, WanderComponent, BiologicalComponent, IsAttacking, PursueComponent, EvadeComponent, FoodComponent, IsEating } from "../components/index";
 import { isDestroyed } from "@lib/engine/ecs/utils";
 import { FoodInRangeConsideration, HungerConsideration, predatorInVisionConsideration, preyInVisionConsideration, targetInAttackRange, WanderingConsideration } from "./considerations";
+import { wanderBehavior, waterBehaviors } from "./behaviors";
 
 export const PredatorBehaviors: Behavior[] = [
-    {
-        name: 'Wandering',
-        considerations: [
-            WanderingConsideration
-        ],
-        action: ({ entity, ecs }) => {
-            const [wander, rb, bio] = entity.getComponents(WanderComponent, RigidBodyComponent, BiologicalComponent);
-            ecs.removeComponent(entity, IsAttacking);
-            wander.weight = 0.3;
-            rb.maxSpeed = bio.baseSpeed;
-        }
-    },
+    wanderBehavior,
     {
         name: "Hunt Food",
         considerations: [
@@ -78,24 +68,12 @@ export const PredatorBehaviors: Behavior[] = [
             ecs.removeComponent(entity, IsAttacking);
             ecs.addComponent(entity, new IsEating(pursue.target!));
         }
-    }
+    },
+    ...waterBehaviors
 ];
 
 export const PreyBehaviors: Behavior[] = [
-    {
-        name: 'Wandering arround',
-        considerations: [
-            WanderingConsideration
-        ],
-        action: ({ entity, ecs }) => {
-            const [wanderComponent, rigidBody, bio] = entity?.getComponents(WanderComponent, RigidBodyComponent, BiologicalComponent);
-
-            if (wanderComponent) {
-                wanderComponent.weight = 0.3
-                rigidBody.maxSpeed = bio.baseSpeed
-            }
-        }
-    },
+    wanderBehavior,
     {
         name: "Run away from predactors",
         considerations: [
@@ -172,6 +150,6 @@ export const PreyBehaviors: Behavior[] = [
         onExit: ({ entity, ecs }) => {
             ecs.removeComponent(entity, IsEating);
         }
-    }
-    
+    },
+    ...waterBehaviors
 ];

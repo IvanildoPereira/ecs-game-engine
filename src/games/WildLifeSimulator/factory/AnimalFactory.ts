@@ -2,9 +2,8 @@ import ECS from "@lib/engine/ecs/ECS";
 import { IEntity } from "@lib/engine/ecs/Entity";
 import Vector2 from "@lib/math/Vector2";
 import { IBio, SPECIES_ENUM, SPECIES_TEMPLATES } from "../bio";
-import { AnimationComponent, ArriveComponent, AvoidanceComponent, BiologicalComponent, BoxColliderComponent, ContextDebugComponent, EvadeComponent, FleeComponent, FollowComponent, HealthComponent, HungerComponent, MultiSensorComponent, PursueComponent, RigidBodyComponent, SeparationComponent, SpriteComponent, StateComponent, SteeringComponent, TransformComponent, UtilityAIComponent, WanderComponent } from "../components";
+import { AnimationComponent, ArriveComponent, AvoidanceComponent, BiologicalComponent, BoxColliderComponent, ContextDebugComponent, EvadeComponent, FleeComponent, FollowComponent, HealthComponent, HungerComponent, MultiSensorComponent, PlantBiologicalComponent, PursueComponent, RigidBodyComponent, SeparationComponent, SpriteComponent, StateComponent, SteeringComponent, ThirstComponent, TransformComponent, WanderComponent, WaterSourceComponent } from "../components";
 import { resourceManager } from "@lib/managers/ResourceManager";
-import { PredatorBehaviors, PreyBehaviors } from "../AIBehaviors";
 
 export class AnimalFactory {
     constructor(private ecs: ECS) { }
@@ -94,8 +93,12 @@ export class AnimalFactory {
                 fovAngle: 360,
                 requiresLineOfSight: true,
                 filter: (entity: IEntity) => {
-                    const rb = entity.getComponent(RigidBodyComponent);
-                    return rb?.isStatic === false;
+                    const [animals, plants, waterSource] = entity.getComponents(
+                        BiologicalComponent, 
+                        PlantBiologicalComponent, 
+                        WaterSourceComponent
+                    );
+                    return !!animals || !!plants || !!waterSource;
                 },
             },
             {
@@ -119,6 +122,7 @@ export class AnimalFactory {
         this.ecs.addComponent(entity, sensors);
 
         this.ecs.addComponent(entity, new HungerComponent({ rate: finalDna.hungerRate, value: Math.random() * 40 }))
+        this.ecs.addComponent(entity, new ThirstComponent({ rate: finalDna.thirstRate, value: Math.random() * 40 }))
         this.ecs.addComponent(entity, new HealthComponent(finalDna.maxHealth))
 
         // 5. steering

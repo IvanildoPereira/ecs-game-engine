@@ -150,7 +150,7 @@ export const level_config: ILevelConfig = {
     inputs: actions,
     wildlife: [
         { species: 'grass', count: 100, type: 'plant' },
-        { species: 'rabbit', count: 20, type: 'animal' },
+        { species: 'rabbit', count: 1, type: 'animal' },
         { species: 'fox', count: 3, type: 'animal' },
         { species: 'boar', count: 2, type: 'animal' },
         { species: 'deer', count: 10, type: 'animal' },
@@ -166,7 +166,7 @@ export const level_config: ILevelConfig = {
                 },
                 {
                     type: 'TransformComponent',
-                    config: { position: { x: 150, y: 500 }, size: { x: 32, y: 48 } }
+                    config: { position: { x: 150, y: 600 }, size: { x: 32, y: 48 } }
                 },
 
                 {

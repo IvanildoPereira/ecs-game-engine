@@ -8,6 +8,7 @@ export { default as CameraRenderSystem } from "./CameraRenderSystem";
 export { default as CharacterStateSytem } from "./CharacterStateSytem";
 export { default as DamageSystem } from "./DamageSystem";
 export { default as DeathSystem } from "./DeathSystem";
+export { default as DrinkingSystem } from "./DrinkingSystem";
 export { default as EatingSystem } from "./EatingSystem";
 export { default as HealthSystem } from "./HealthSystem";
 export { default as HitSystem } from "./HitSystem";

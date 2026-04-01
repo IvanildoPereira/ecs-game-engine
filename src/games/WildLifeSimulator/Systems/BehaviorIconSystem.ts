@@ -1,24 +1,24 @@
 import System from "@lib/engine/ecs/System";
-import { TransformComponent, IsAttacking, IsEating, CameraComponent, IsDying, HungerComponent, BiologicalComponent, RigidBodyComponent, FoodComponent } from "../components";
+import { TransformComponent, IsAttacking, IsEating, CameraComponent, IsDying, HungerComponent, BiologicalComponent, RigidBodyComponent, FoodComponent, ThirstComponent, IsDrinking } from "../components";
 import { IEntity } from "@lib/engine/ecs/Entity";
 import { FOOD_ENUM } from "../bio";
+import isDrinking from "../components/IsDrinking";
 
 const BEHAVIOR_ICONS: { emoji: string; show: (entity: IEntity) => boolean }[] = [
   { emoji: "💀", show: (e) => !!e.getComponent(IsDying) },
   {
     emoji: "❗", show: (e) => {
-      const [bio, rb, isEating, isAttacking] = e.getComponents(BiologicalComponent, RigidBodyComponent, IsEating, IsAttacking)
-      return bio?.maxSpeed === rb?.maxSpeed && !(isEating || isAttacking)
+      const [bio, rb, isEating, isAttacking, isDrinking] = e.getComponents(BiologicalComponent, RigidBodyComponent, IsEating, IsAttacking, IsDrinking)
+      return bio?.maxSpeed === rb?.maxSpeed && !(isEating || isAttacking || isDrinking)
     }
   },
   { emoji: "⚔️", show: (e) => !!e.getComponent(IsAttacking) },
   { emoji: "🍖", show: (e) => e.getComponent(IsEating)?.target?.getComponent(FoodComponent)?.type === FOOD_ENUM.MEAT },
   { emoji: "🌾", show: (e) => e.getComponent(IsEating)?.target?.getComponent(FoodComponent)?.type === FOOD_ENUM.PLANT },
   { emoji: "🦴", show: (e) => e.getComponent(HungerComponent)?.value >= e.getComponent(HungerComponent)?.damageThreshold },
-  //{ emoji: "🥵", show: (e) => !!e.getComponent(IsHot) },
-  // { emoji: "💕", show: (e) => !!e.getComponent(IsMating) },
-  // { emoji: "💧", show: (e) => !!e.getComponent(IsDrinking) },
-  // { emoji: "😱", show: (e) => !!e.getComponent(IsRunning) && !!e.getComponent(FleeComponent) },
+  { emoji: "🥵", show: (e) => e.getComponent(ThirstComponent)?.value >= e.getComponent(ThirstComponent)?.damageThreshold },
+  { emoji: "💧", show: (e) => !!e.getComponent(IsDrinking) },
+    // { emoji: "💕", show: (e) => !!e.getComponent(IsMating) },
 ];
 
 const ICON_SIZE = 14;

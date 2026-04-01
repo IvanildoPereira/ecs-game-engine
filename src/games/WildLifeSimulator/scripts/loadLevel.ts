@@ -67,7 +67,7 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS, spa
     const sheetColumns = Math.floor(image.width / tile_size.width);
     const sheetRows = Math.floor(image.height / tile_size.height);
 
-    const collisionMap = buildCollisionMap(MapsSpots.tiles.tiles);
+    const collisionMap = buildCollisionMap(MapsSpots.tilesInfo.tiles);
 
     for (let m = 0; m < maps.length; m++) {
         const map = maps[m];
@@ -86,6 +86,9 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS, spa
             const row = Math.floor(i / mapWidth);
 
             const localId = tileIndex - 1;
+            const tileInfo = MapsSpots.tilesInfo.tiles.find((tile) => tile.id === localId)
+
+            const hasWaterProperty = tileInfo?.properties?.findIndex((properties) => properties.name === 'type' && properties.value === 'water') === 1
 
             const newTile = ecs.addEntity();
 
@@ -107,6 +110,18 @@ const buildTilemap = async (levelData: ILevelConfig['map_config'], ecs: ECS, spa
                 sheetRows,
                 order: map.order,
             }));
+
+            if (hasWaterProperty) {
+                ecs.addComponent(newTile, new ComponentList.WaterSourceComponent())
+                ecs.addComponent(newTile, new ComponentList.BoxColliderComponent({
+                    size: {
+                        x: tile_size.width,
+                        y: tile_size.height
+                    }
+                }))
+                spartialGrid.add(newTile)
+                continue;
+            }
 
             collidableGrid[i] = collisionMap.get(localId) === true;
         }

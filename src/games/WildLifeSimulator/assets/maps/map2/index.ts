@@ -61,7 +61,7 @@ let belowWorld = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 
-const tiles = {
+const tilesInfo = {
     "columns": 27,
     "image": "..\/punyworld-overworld-tileset.png",
     "imageheight": 2080,
@@ -4476,7 +4476,7 @@ const tiles = {
 
 
 export {
-    tiles,
+    tilesInfo,
     world,
     belowWorld,
 }

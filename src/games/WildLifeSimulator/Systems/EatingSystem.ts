@@ -1,5 +1,5 @@
 import System, { SystemContext } from "@lib/engine/ecs/System";
-import { FoodComponent, HungerComponent, IsEating } from "../components";
+import { BiologicalComponent, FoodComponent, HealthComponent, HungerComponent, IsEating } from "../components";
 
 export default class EatingSystem extends System {
     componentsRequired = new Set<Function>([IsEating, HungerComponent]);
@@ -7,6 +7,7 @@ export default class EatingSystem extends System {
     update({ deltaTime }: SystemContext): void {
         this.getSystemEntities().forEach((entity) => {
             const [isEating, hunger] = entity.getComponents(IsEating, HungerComponent);
+            const [bio, health] = entity.getComponents(BiologicalComponent, HealthComponent)
 
             if (hunger.value <= 0) {
                 this.ecs.removeComponent(entity, IsEating);
@@ -18,6 +19,8 @@ export default class EatingSystem extends System {
 
             const consumed = food.consume(deltaTime);
             hunger.value = Math.max(0, hunger.value - consumed);
+
+            if (health) health.value = Math.min(bio.maxHealth, health.value + consumed * isEating.healthRestore);
 
             if (food.amountRemaining <= 0) {
                 this.ecs.removeComponent(entity, IsEating);

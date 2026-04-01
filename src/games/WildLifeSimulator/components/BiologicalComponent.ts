@@ -18,6 +18,7 @@ export default class BiologicalComponent implements IBio, Component {
     public predators: SPECIES_ENUM[];
     public preys: SPECIES_ENUM[];
     public eats: FOOD_ENUM[];
+    public thirstRate?: number | undefined;
 
     constructor(config: IBio) {
         this.specie = config.specie;
@@ -31,7 +32,8 @@ export default class BiologicalComponent implements IBio, Component {
         this.health = config.maxHealth;
         this.eats = config.eats,
         this.predators = config.predators
-        this.hungerRate = config.hungerRate = 0.5
+        this.hungerRate = config.hungerRate ?? 0.5
         this.preys = config.preys
+        this.thirstRate = config.thirstRate ?? 0.5
     }   
 }

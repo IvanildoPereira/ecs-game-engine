@@ -31,7 +31,7 @@ export default class UtilityAiSystem extends System {
 
             const best = scores.reduce((a, b) => a.score > b.score ? a : b);
 
-            if (best.score > 0.1) {
+            if (best.score > 0.1 && best.behavior !== ai.currentBehavior) {
                 ai.currentBehavior?.onExit?.({ entity, ecs: this.ecs })
                 ai.currentBehavior = best.behavior;
             }

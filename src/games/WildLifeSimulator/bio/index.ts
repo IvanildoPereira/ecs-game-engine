@@ -28,6 +28,7 @@ export interface IBio {
     maxSpeed: number,
     visionRange: number,
     lifespan: number,
+    thirstRate?: number,
     hungerRate?: number,
     maxHealth: number,
     maxPredictionTime?: number,
