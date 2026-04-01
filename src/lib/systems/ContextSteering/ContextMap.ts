@@ -14,7 +14,7 @@ export class ContextMap {
         this.generateDirections()
     }
 
-    generateDirections = () =>{
+    generateDirections = () => {
         for (let i = 0; i < this.numDirections; i++) {
             const angle = (i / this.numDirections) * Math.PI * 2;
             const x = Math.round(Math.cos(angle) * 1e10) / 1e10;
@@ -23,35 +23,37 @@ export class ContextMap {
         }
     }
 
-    reset(): void {
-        this.interest.fill(0);
-        this.danger.fill(0);
+    decay(interestFactor = 0.7, dangerFactor = 0.7, threshold = 0.01): void {
+        for (let i = 0; i < this.numDirections; i++) {
+            this.interest[i] *= interestFactor;
+            this.danger[i] *= dangerFactor;
+            if (this.interest[i] < threshold) this.interest[i] = 0;
+            if (this.danger[i] < threshold) this.danger[i] = 0;
+        }
     }
 
     addInterest(direction: Vector2, strength: number): void {
         for (let i = 0; i < this.numDirections; i++) {
             const dot = this.directions[i].dot(direction);
-            if (dot > 0) this.interest[i] += dot * strength;
+            if (dot > 0) this.interest[i] = Math.min(1.0, this.interest[i] + dot * strength);
         }
     }
 
     addDanger(direction: Vector2, strength: number): void {
         for (let i = 0; i < this.numDirections; i++) {
             const dot = this.directions[i].dot(direction);
-            if (dot > 0) this.danger[i] += dot * strength;
+            if (dot > 0) this.danger[i] = Math.min(1.0, this.danger[i] + dot * strength);
         }
     }
 
     getBestDirection(): Vector2 {
         const result = new Vector2(0, 0);
-
         for (let i = 0; i < this.numDirections; i++) {
+            if (this.danger[i] >= this.interest[i]) continue;
             const weight = Math.max(0, this.interest[i] - this.danger[i]);
-
             result.add(this.directions[i].clone().multiplyScalar(weight));
         }
-
         const length = result.length();
-        return length > 0 ? result.normalize() : new Vector2().zero();
+        return length > 0 ? result.clone().normalize() : new Vector2().zero();
     }
 }

@@ -29,6 +29,7 @@ export class AvoidanceBehavior implements SteeringBehavior {
         const dirToObstacle = toObstacle.clone().normalize();
 
         contextMap.addDanger(dirToObstacle, strength);
+        contextMap.addInterest(dirToObstacle.multiplyScalar(-1), 0.05);
     }
 }
 }

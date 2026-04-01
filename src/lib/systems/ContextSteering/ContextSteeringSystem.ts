@@ -5,23 +5,20 @@ import {
     TransformComponent,
     RigidBodyComponent,
     ContextDebugComponent,
+    SteeringComponent,
 } from "@lib/components/index";
-import { ContextMap } from "./ContextMap";
 import { BehaviorConfig, SteeringBehavior } from "./types";
 
 const STEERING_SMOOTHING = 0.1
 export default class ContextSteeringSystem extends System {
-    componentsRequired = new Set([TransformComponent, RigidBodyComponent]);
+    componentsRequired = new Set([TransformComponent, RigidBodyComponent, SteeringComponent]);
 
     private behaviors: Map<ComponentClass<any>, BehaviorConfig> = new Map();
-    private contextMap: ContextMap;
 
     constructor(
         behaviors: Array<{ strategy: SteeringBehavior, autoReset?: boolean }>,
-        numDirections: number = 16
     ) {
         super();
-        this.contextMap = new ContextMap(numDirections);
         for (const reg of behaviors) {
             this.behaviors.set(reg.strategy.componentType, {
                 handler: reg.strategy.compute.bind(reg.strategy),
@@ -34,9 +31,10 @@ export default class ContextSteeringSystem extends System {
         for (const entity of this.getSystemEntities()) {
             const transform = entity.getComponent(TransformComponent);
             const rigidbody = entity.getComponent(RigidBodyComponent);
+            const steeringComponent = entity.getComponent(SteeringComponent);
             if (!transform || !rigidbody) continue;
 
-            this.contextMap.reset();
+            steeringComponent.contextMap.decay();
 
             for (const [behaviorComponent, config] of this.behaviors) {
                 const component = entity.getComponent(behaviorComponent);
@@ -45,24 +43,24 @@ export default class ContextSteeringSystem extends System {
 
                 config.handler({
                     entity,
-                    contextMap: this.contextMap,
+                    contextMap: steeringComponent.contextMap,
                     ecs: this.ecs
                 });
 
                 if (config.autoResetWeight) component.weight = 0;
-
-                const bestDir = this.contextMap.getBestDirection();
-                const targetVelocity = bestDir.multiplyScalar(rigidbody.maxSpeed);
-                rigidbody.velocity.lerp(targetVelocity, STEERING_SMOOTHING);
-
-                this.debug(entity, bestDir);
             }
+
+            const bestDir = steeringComponent.contextMap.getBestDirection();
+            const targetVelocity = bestDir.multiplyScalar(rigidbody.maxSpeed);
+            rigidbody.velocity.lerp(targetVelocity, STEERING_SMOOTHING);
+
+            this.debug(entity, bestDir);
         }
     }
 
     private debug(entity: IEntity, finalDir: Vector2 | null) {
-        const debugComp = entity.getComponent(ContextDebugComponent);
-        const { directions, danger, interest } = this.contextMap
+        const [steeringComponent, debugComp] = entity.getComponents(SteeringComponent, ContextDebugComponent);
+        const { directions, danger, interest } = steeringComponent.contextMap
         if (debugComp) {
             // Clear and fill with current frame data
             debugComp.directions = directions.map((dir, i) => ({

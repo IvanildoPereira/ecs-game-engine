@@ -11,6 +11,6 @@ export default class AvoidanceComponent implements Component{
     
     constructor(configs: AvoidanceComponentConfigs) {
         this.radius = configs.radius ?? 30;
-        this.weight = configs.weight ?? 5
+        this.weight = configs.weight ?? 0
     }
 }

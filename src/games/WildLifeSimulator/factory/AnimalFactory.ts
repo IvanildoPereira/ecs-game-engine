@@ -2,7 +2,7 @@ import ECS from "@lib/engine/ecs/ECS";
 import { IEntity } from "@lib/engine/ecs/Entity";
 import Vector2 from "@lib/math/Vector2";
 import { IBio, SPECIES_ENUM, SPECIES_TEMPLATES } from "../bio";
-import { AnimationComponent, AvoidanceComponent, BiologicalComponent, BoxColliderComponent, ContextDebugComponent, EvadeComponent, FleeComponent, FollowComponent, HealthComponent, HungerComponent, MultiSensorComponent, PursueComponent, RigidBodyComponent, SeparationComponent, SpriteComponent, StateComponent, TransformComponent, UtilityAIComponent, WanderComponent } from "../components";
+import { AnimationComponent, ArriveComponent, AvoidanceComponent, BiologicalComponent, BoxColliderComponent, ContextDebugComponent, EvadeComponent, FleeComponent, FollowComponent, HealthComponent, HungerComponent, MultiSensorComponent, PursueComponent, RigidBodyComponent, SeparationComponent, SpriteComponent, StateComponent, SteeringComponent, TransformComponent, UtilityAIComponent, WanderComponent } from "../components";
 import { resourceManager } from "@lib/managers/ResourceManager";
 import { PredatorBehaviors, PreyBehaviors } from "../AIBehaviors";
 
@@ -14,7 +14,7 @@ export class AnimalFactory {
         if (!template) throw new Error(`Specie ${specie} not found!`);
 
         const initialDNA = {
-            specie: specie, 
+            specie: specie,
             ...template.traits,
             baseSpeed: this.mutate(template.traits.baseSpeed, template.traits.baseSpeed),
             maxSpeed: this.mutate(template.traits.maxSpeed, template.traits.maxSpeed),
@@ -75,7 +75,7 @@ export class AnimalFactory {
             ...template.view.spriteConfigs
         }))
 
-        template.view.animations && 
+        template.view.animations &&
             this.ecs.addComponent(entity, new AnimationComponent({
                 animations: template.view.animations,
                 initial: 'STANDING_DOWN'
@@ -86,7 +86,7 @@ export class AnimalFactory {
         }))
 
         // 4. Sensors
-        const avoidanceRadius = (template.view.size.x) * .6;
+        const avoidanceRadius = (template.view.size.x) * .8;
         const sensors = new MultiSensorComponent([
             {
                 name: 'vision',
@@ -112,7 +112,7 @@ export class AnimalFactory {
                 range: avoidanceRadius,
                 requiresLineOfSight: true,
                 fovAngle: 180,
-                filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
+                filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent) || entity.hasComponent(BiologicalComponent)
             },
 
         ]);
@@ -122,13 +122,15 @@ export class AnimalFactory {
         this.ecs.addComponent(entity, new HealthComponent(finalDna.maxHealth))
 
         // 5. steering
+        this.ecs.addComponent(entity, new SteeringComponent())
         this.ecs.addComponent(entity, new WanderComponent({}))
         this.ecs.addComponent(entity, new FollowComponent({}))
         this.ecs.addComponent(entity, new PursueComponent({ maxPredictionTime: finalDna.maxPredictionTime }))
         this.ecs.addComponent(entity, new EvadeComponent({ maxPredictionTime: finalDna.maxPredictionTime, panicIntensity: finalDna?.panicIntensity }))
         this.ecs.addComponent(entity, new FleeComponent({}))
-        this.ecs.addComponent(entity, new SeparationComponent({ radius: avoidanceRadius, weight: 1.5 }))
-        this.ecs.addComponent(entity, new AvoidanceComponent({ radius: avoidanceRadius, weight: 5 }))
+        this.ecs.addComponent(entity, new ArriveComponent({}))
+        this.ecs.addComponent(entity, new SeparationComponent({ radius: avoidanceRadius, weight: 0.5 }))
+        this.ecs.addComponent(entity, new AvoidanceComponent({ radius: avoidanceRadius, weight: 0.6 }))
 
         this.ecs.addComponent(entity, new ContextDebugComponent())
 

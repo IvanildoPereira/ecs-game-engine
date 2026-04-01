@@ -1,3 +1,4 @@
+export { ArriveBehavior } from "./ArriveBehavior";
 export { AvoidanceBehavior } from "./AvoidanceBehavior";
 export { EvadeBehavior } from "./EvadeBehavior";
 export { FleeBehavior } from "./FleeBehavior";

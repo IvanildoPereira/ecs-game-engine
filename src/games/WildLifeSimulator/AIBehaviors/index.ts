@@ -12,7 +12,7 @@ export const PredatorBehaviors: Behavior[] = [
         action: ({ entity, ecs }) => {
             const [wander, rb, bio] = entity.getComponents(WanderComponent, RigidBodyComponent, BiologicalComponent);
             ecs.removeComponent(entity, IsAttacking);
-            wander.weight = 0.5;
+            wander.weight = 0.3;
             rb.maxSpeed = bio.baseSpeed;
         }
     },
@@ -37,7 +37,7 @@ export const PredatorBehaviors: Behavior[] = [
             if (!target) return;
 
             pursue.target = target;
-            pursue.weight = 5;
+            pursue.weight = 0.8;
             rb.maxSpeed = bio.maxSpeed;
         }
     },
@@ -91,7 +91,7 @@ export const PreyBehaviors: Behavior[] = [
             const [wanderComponent, rigidBody, bio] = entity?.getComponents(WanderComponent, RigidBodyComponent, BiologicalComponent);
 
             if (wanderComponent) {
-                wanderComponent.weight = 0.5
+                wanderComponent.weight = 0.3
                 rigidBody.maxSpeed = bio.baseSpeed
             }
         }
@@ -120,8 +120,8 @@ export const PreyBehaviors: Behavior[] = [
             const { entity: predactor, distance } = target
 
             evadeComponent.target = predactor
-            evadeComponent.weight = 1
-            wanderComponent.weight = 1
+            evadeComponent.weight = 0.8
+            wanderComponent.weight = 0.3
 
             rigidBody.maxSpeed = bio.maxSpeed
         }
@@ -148,7 +148,7 @@ export const PreyBehaviors: Behavior[] = [
             if (!target) return;
 
             pursue.target = target;
-            pursue.weight = 5;
+            pursue.weight = 0.8;
             rb.maxSpeed = bio.maxSpeed;
         }
     },
@@ -168,6 +168,9 @@ export const PreyBehaviors: Behavior[] = [
 
             ecs.removeComponent(entity, IsAttacking);
             ecs.addComponent(entity, new IsEating(pursue.target!));
+        },
+        onExit: ({ entity, ecs }) => {
+            ecs.removeComponent(entity, IsEating);
         }
     }
     

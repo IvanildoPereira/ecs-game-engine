@@ -160,7 +160,7 @@ export const BOAR_ANIMATIONS = {
         }
     },
     'ATTACKING_RIGHT': {
-        startFrame: 138, endFrame: 14, frameTime: 200, loop: false,
+        startFrame: 138, endFrame: 142, frameTime: 200, loop: false,
         onFrameEvent: {
             140: ['attack:spawn_hitbox']
         }

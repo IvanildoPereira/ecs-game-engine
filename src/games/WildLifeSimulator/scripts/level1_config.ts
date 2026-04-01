@@ -149,12 +149,12 @@ export const level_config: ILevelConfig = {
     },
     inputs: actions,
     wildlife: [
-        { species: 'grass', count: 20, type: 'plant' },
-        { species: 'rabbit', count: 10, type: 'animal' },
-        { species: 'fox', count: 2, type: 'animal' },
+        { species: 'grass', count: 100, type: 'plant' },
+        { species: 'rabbit', count: 20, type: 'animal' },
+        { species: 'fox', count: 3, type: 'animal' },
         { species: 'boar', count: 2, type: 'animal' },
-        { species: 'deer', count: 5, type: 'animal' },
-        { species: 'bird', count: 3, type: 'animal' },
+        { species: 'deer', count: 10, type: 'animal' },
+        { species: 'bird', count: 5, type: 'animal' },
     ],
     entities: [
         {
@@ -194,9 +194,9 @@ export const level_config: ILevelConfig = {
                         },
                         {
                             name: 'avoidance',
-                            range: 15,
+                            range: 30,
                             requiresLineOfSight: false,
-                            fovAngle: 360,
+                            fovAngle: 180,
                             filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
                         }
                     ]

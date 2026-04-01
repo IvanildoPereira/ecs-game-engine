@@ -1,11 +1,11 @@
 import { IEntity } from "@lib/engine/ecs/Entity";
 import System from "@lib/engine/ecs/System";
 import SpatialGrid from "@lib/systems/Physics/SpartialGrid";
-import { BoxColliderComponent, TransformComponent, RigidBodyComponent } from "@lib/components/index";
+import { BoxColliderComponent, TransformComponent, RigidBodyComponent, TriggerEventComponent } from "@lib/components/index";
 import { eventBus } from "@lib/managers/EventBus";
 
 export class onCollisionTrigerEvent {
-   constructor(public entityA: IEntity, public entityB: IEntity) {}
+    constructor(public entityA: IEntity, public entityB: IEntity) { }
 }
 
 export default class CollisionSystem extends System {
@@ -30,13 +30,25 @@ export default class CollisionSystem extends System {
 
                 if (this.isOverlapping(aabbA, aabbB)) {
                     if (colliderA.isTrigger || colliderB.isTrigger) {
-                        eventBus.emit(onCollisionTrigerEvent, new onCollisionTrigerEvent(entityA, entityB))
+                        this.addTrigger(entityA, entityB);
+                        this.addTrigger(entityB, entityA);
                     } else {
                         this.resolveCollision(entityA, entityB);
                     }
                 }
             }
         })
+    }
+
+    private addTrigger(entity: IEntity, other: IEntity) {
+        let trigger = entity.getComponent(TriggerEventComponent);
+
+        if (!trigger) {
+            trigger = new TriggerEventComponent();
+            this.ecs.addComponent(entity, trigger);
+        }
+
+        trigger.add(other);
     }
 
     private isOverlapping(a: { minX: number; minY: number; maxX: number; maxY: number },

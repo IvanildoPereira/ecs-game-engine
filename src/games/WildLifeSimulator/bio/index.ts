@@ -148,7 +148,7 @@ export const SPECIES_TEMPLATES: Record<SPECIES_ENUM, SpeciesTemplate<IBio>> = {
         extraComponents: (entity, ecs) => {
             ecs.addComponent(entity, new UtilityAIComponent({
                 behaviors: PreyBehaviors,
-            }))
+            }, true))
         }
     },
     [SPECIES_ENUM.DEER]: {

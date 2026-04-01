@@ -13,6 +13,8 @@ export { default as RigidBodyComponent } from './RigidBodyComponent';
 export { default as SeparationComponent } from './SeparationComponent';
 export { default as SpriteComponent } from './SpriteComponent';
 export { default as StateComponent } from './StateComponent';
+export { default as SteeringComponent } from './SteeringComponent';
 export { default as TransformComponent } from './TransformComponent';
+export { default as TriggerEventComponent } from './TriggerEventComponent';
 export { default as UtilityAIComponent } from './UtilityAIComponent';
 export { default as WanderComponent } from './WanderComponent';

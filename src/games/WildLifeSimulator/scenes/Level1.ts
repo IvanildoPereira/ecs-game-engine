@@ -10,6 +10,7 @@ import {
 import Vector2 from "@lib/math/Vector2";
 import SpatialGrid from "@lib/systems/Physics/SpartialGrid";
 import {
+    ArriveBehavior,
     AvoidanceBehavior,
     EvadeBehavior,
     FleeBehavior,
@@ -154,6 +155,7 @@ export class Level1 extends Scene {
             { strategy: new SeekBehavior() },
             { strategy: new PursueBehavior() },
             { strategy: new EvadeBehavior() },
+            { strategy: new ArriveBehavior() },
             { strategy: new SeparationBehavior(new SensorSearcher('separation')), autoReset: false },
             { strategy: new AvoidanceBehavior(new SensorSearcher('avoidance')), autoReset: false }
         ]))
@@ -174,7 +176,7 @@ export class Level1 extends Scene {
             isActive: false
         }))
         debuggerManager.addDebugger(new ColliderDebugger(false))
-        debuggerManager.addDebugger(new ContextSteeringDebugger(true))
+        debuggerManager.addDebugger(new ContextSteeringDebugger(false))
         debuggerManager.addDebugger(new SensorDebugger(false))
         debuggerManager.addDebugger(new UtilityAIDebugger(false))
         debuggerManager.addDebugger(new RaycastDebugger(false))

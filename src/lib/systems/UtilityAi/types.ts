@@ -17,6 +17,7 @@ export interface Behavior {
     name: string;
     considerations: Consideration[];
     action: (args: UtiltiyAIArgs) => void;
+    onExit?: (args: UtiltiyAIArgs) => void;
 }
 
 export const UtilityCurvesFunctions = {
