@@ -4,6 +4,7 @@ import {
     ECS,
     eventBus,
     GameEngine,
+    IEntity,
     InputEvent,
     Scene,
 } from "@lib";
@@ -42,6 +43,7 @@ import {
     KeyboardControlSystem,
     NeedsSystem,
     PhysicsSystem,
+    SelectionSystem,
     SensorSystem,
     SpatialGridSystem,
     SpriteRenderSystem,
@@ -52,6 +54,7 @@ import { CameraComponent, TransformComponent } from "../components";
 export class Level1 extends Scene {
     private ecs = new ECS()
     private spartialGrid = new SpatialGrid()
+    private camera: IEntity | null = null
 
     constructor(game: GameEngine) {
         super(game);
@@ -82,6 +85,7 @@ export class Level1 extends Scene {
             position: new Vector2(),
             size: new Vector2()
         }));
+        this.camera = camera
     }
 
     public update(deltaTime: number): void {
@@ -129,7 +133,7 @@ export class Level1 extends Scene {
 
         this.ecs.addSystem(new SpatialGridSystem(this.spartialGrid))
 
-        //this.ecs.addSystem(new CameraFollowSystem())
+        this.ecs.addSystem(new CameraFollowSystem())
 
         this.ecs.addSystem(new KeyboardControlSystem())
 
@@ -169,6 +173,7 @@ export class Level1 extends Scene {
         this.ecs.addSystem(new BehaviorIconSystem())
 
         this.ecs.addSystem(new SpriteRenderSystem())
+        this.ecs.addSystem(new SelectionSystem(this.camera!))
     }
 
     private initDebugs() {
@@ -179,7 +184,7 @@ export class Level1 extends Scene {
             isActive: false
         }))
         debuggerManager.addDebugger(new ColliderDebugger(false))
-        debuggerManager.addDebugger(new ContextSteeringDebugger(false))
+        debuggerManager.addDebugger(new ContextSteeringDebugger(true))
         debuggerManager.addDebugger(new SensorDebugger(false))
         debuggerManager.addDebugger(new UtilityAIDebugger(false))
         debuggerManager.addDebugger(new RaycastDebugger(false))

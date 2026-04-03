@@ -6,12 +6,18 @@ interface SpriteConfig {
     sheetRows?: number;
     order?: number;
 }
+
+interface ctxConfigs{
+    shadowColor?: string,
+    shadowBlur?: number
+}
 export default class SpriteComponent implements Component {
     public resource?: HTMLImageElement;
     public currentFrame: number = 0;
     public sheetColumns: number;
     public sheetRows: number;
     public order: number = 0;
+    public ctxConfigs?: ctxConfigs
 
     constructor({
         resource,

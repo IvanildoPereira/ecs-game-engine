@@ -129,12 +129,12 @@ export class AnimalFactory {
         this.ecs.addComponent(entity, new SteeringComponent())
         this.ecs.addComponent(entity, new WanderComponent({}))
         this.ecs.addComponent(entity, new FollowComponent({}))
-        this.ecs.addComponent(entity, new PursueComponent({ maxPredictionTime: finalDna.maxPredictionTime }))
-        this.ecs.addComponent(entity, new EvadeComponent({ maxPredictionTime: finalDna.maxPredictionTime, panicIntensity: finalDna?.panicIntensity }))
+        this.ecs.addComponent(entity, new PursueComponent({ prediction: finalDna.awareness }))
+        this.ecs.addComponent(entity, new EvadeComponent({ prediction: finalDna.awareness, panicIntensity: finalDna?.panicIntensity }))
         this.ecs.addComponent(entity, new FleeComponent({}))
         this.ecs.addComponent(entity, new ArriveComponent({}))
         this.ecs.addComponent(entity, new SeparationComponent({ radius: avoidanceRadius, weight: 0.5 }))
-        this.ecs.addComponent(entity, new AvoidanceComponent({ radius: avoidanceRadius, weight: 0.6 }))
+        this.ecs.addComponent(entity, new AvoidanceComponent({ radius: avoidanceRadius, weight: 0.9 }))
 
         this.ecs.addComponent(entity, new ContextDebugComponent())
 

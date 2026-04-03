@@ -2,26 +2,35 @@ import { PursueComponent, TransformComponent, RigidBodyComponent } from "@lib/co
 import { HandlerArgs, SteeringBehavior } from "../types";
 
 export class PursueBehavior implements SteeringBehavior {
-    componentType = PursueComponent;
-    private readonly SEEK_THRESHOLD = 25;
+  componentType = PursueComponent;
 
-    compute({ entity, contextMap }: HandlerArgs): void {
-        const [pursue, transform, rigidbody] = entity.getComponents(PursueComponent, TransformComponent, RigidBodyComponent);
-        if (!pursue.target) return;
+  compute({ entity, contextMap }: HandlerArgs): void {
+    const [pursue, transform, rigidbody] = entity.getComponents(
+      PursueComponent,
+      TransformComponent,
+      RigidBodyComponent
+    );
 
-        const [targetTr, targetRb] = pursue.target.getComponents(TransformComponent, RigidBodyComponent);
+    if (!pursue.target) return;
 
-        const toTarget = targetTr.position.clone().subtract(transform.position);
-        const distance = toTarget.length();
+    const [targetTr, targetRb] = pursue.target.getComponents(
+      TransformComponent,
+      RigidBodyComponent
+    );
 
-        if (distance < this.SEEK_THRESHOLD || targetRb.velocity.length() < 0.1) {
-            contextMap.addInterest(toTarget.normalize(), pursue.weight);
-            return;
-        }
+    const toTarget = targetTr.position.clone().subtract(transform.position);
+    const distance = toTarget.length();
 
-        const prediction = Math.min(distance / rigidbody.maxSpeed, pursue.maxPredictionTime);
-        const futurePos = targetTr.position.clone().add(targetRb.velocity.clone().multiplyScalar(prediction));
+    const lookahead = (distance / rigidbody.maxSpeed) * pursue.prediction;
+    const futurePos = targetTr.position
+      .clone()
+      .add(targetRb.velocity.clone().multiplyScalar(lookahead));
 
-        contextMap.addInterest(futurePos.subtract(transform.position).normalize(), pursue.weight);
-    }
+    const directionTo = futurePos
+      .clone()
+      .subtract(transform.position)
+      .normalize();
+
+    contextMap.addInterest(directionTo, pursue.weight);
+  }
 }

@@ -22,20 +22,29 @@ export default class ContextSteeringDebugger extends BaseDebugger {
 
 
             const origin = transform.getCenter();
-            const baseRadius = 50; // The length of the rays
+            const baseRadius = 40;
+
+            let maxInterest = 0;
+            let maxDanger = 0;
+            for (const data of debug.directions) {
+                if (data.interest > maxInterest) maxInterest = data.interest;
+                if (data.danger > maxDanger) maxDanger = data.danger;
+            }
 
             // 1. Draw Interest and Danger rays
             for (const data of debug.directions) {
                 const { dir, interest, danger } = data;
+                const normInterest = maxInterest > 0 ? interest / maxInterest : 0;
+                const normDanger = maxDanger > 0 ? danger / maxDanger : 0;
 
                 // Draw Interest (Green)
-                if (interest > 0) {
-                    this.drawLine(ctx, origin, dir, interest * baseRadius, "rgba(0, 255, 100, 0.7)", 2);
+                if (normInterest > 0) {
+                    this.drawLine(ctx, origin, dir, normInterest * baseRadius, "rgba(0, 255, 100, 0.7)", 2);
                 }
 
                 // Draw Danger (Red) - Drawn slightly thinner or offset if they overlap
-                if (danger > 0) {
-                    this.drawLine(ctx, origin, dir, danger * baseRadius, "rgba(255, 50, 50, 0.7)", 2);
+                if (normDanger > 0) {
+                    this.drawLine(ctx, origin, dir, normDanger * baseRadius, "rgba(255, 50, 50, 0.7)", 2);
                 }
             }
 

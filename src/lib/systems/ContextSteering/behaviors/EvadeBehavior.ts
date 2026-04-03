@@ -2,26 +2,37 @@ import { EvadeComponent, TransformComponent, RigidBodyComponent } from "@lib/com
 import { HandlerArgs, SteeringBehavior } from "../types";
 
 export class EvadeBehavior implements SteeringBehavior {
-    componentType = EvadeComponent;
+  componentType = EvadeComponent;
 
-    compute({ entity, contextMap }: HandlerArgs): void {
-        const [evade, transform, rigidbody] = entity.getComponents(EvadeComponent, TransformComponent, RigidBodyComponent);
-        if (!evade.target) return;
+  compute({ entity, contextMap }: HandlerArgs): void {
+    const [evade, transform, rigidbody] = entity.getComponents(
+      EvadeComponent,
+      TransformComponent,
+      RigidBodyComponent
+    );
 
-        const [threatTr, threatRb] = evade.target.getComponents(TransformComponent, RigidBodyComponent);
+    if (!evade.target) return;
 
-        const toThreat = threatTr.position.clone().subtract(transform.position);
-        const distance = toThreat.length();
-        if (distance > evade.evadeRadius) return;
+    const [threatTr, threatRb] = evade.target.getComponents(
+      TransformComponent,
+      RigidBodyComponent
+    );
 
-        const prediction = Math.min(distance / rigidbody.maxSpeed, evade.maxPredictionTime);
-        const futurePos = threatTr.position.clone().add(threatRb.velocity.clone().multiplyScalar(prediction));
+    const toThreat = threatTr.position.clone().subtract(transform.position);
+    const distance = toThreat.length();
 
-        const directionAway = transform.position.clone().subtract(futurePos).normalize();
+    if (distance > evade.evadeRadius) return;
 
-        const panicMultiplier = 1 - (distance / evade.evadeRadius);
-        const strength = evade.weight * (1 + panicMultiplier * evade.panicIntensity);
+    const lookahead = (distance / threatRb.maxSpeed) * evade.prediction;
+    const futurePos = threatTr.position
+      .clone()
+      .add(threatRb.velocity.clone().multiplyScalar(lookahead));
 
-        contextMap.addInterest(directionAway, strength);
-    }
+    const directionAway = transform.position
+      .clone()
+      .subtract(futurePos)
+      .normalize();
+
+    contextMap.addInterest(directionAway, evade.weight);
+  }
 }

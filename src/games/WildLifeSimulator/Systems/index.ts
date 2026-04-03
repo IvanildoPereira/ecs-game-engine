@@ -13,4 +13,5 @@ export { default as EatingSystem } from "./EatingSystem";
 export { default as HealthSystem } from "./HealthSystem";
 export { default as HitSystem } from "./HitSystem";
 export { default as KeyboardControlSystem } from "./KeyboardControlSystem";
+export { default as SelectionSystem } from "./SelectionSystem"
 export { default as NeedsSystem } from "./NeedSystem";

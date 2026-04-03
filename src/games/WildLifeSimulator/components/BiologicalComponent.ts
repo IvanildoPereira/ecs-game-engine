@@ -14,7 +14,7 @@ export default class BiologicalComponent implements IBio, Component {
     public health: number;
     public maxHealth: number;
     public panicIntensity?: number;
-    public maxPredictionTime: number;
+    public awareness: number;
     public predators: SPECIES_ENUM[];
     public preys: SPECIES_ENUM[];
     public eats: FOOD_ENUM[];
@@ -27,7 +27,7 @@ export default class BiologicalComponent implements IBio, Component {
         this.visionRange = config.visionRange;
         this.lifespan = config.lifespan;
         this.maxHealth = config.maxHealth;
-        this.maxPredictionTime = config.maxPredictionTime ?? 1
+        this.awareness = config.awareness ?? 1
         this.panicIntensity = config.panicIntensity
         this.health = config.maxHealth;
         this.eats = config.eats,

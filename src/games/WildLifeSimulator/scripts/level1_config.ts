@@ -51,7 +51,66 @@ const caracterBasicsComponents = [
     },
 ]
 
+const player = {
+    name: 'player',
+    components: [
+        {
+            type: 'SpriteComponent',
+            config: { resourceName: 'player', ...defaultCaracterSpriteConfig }
+        },
+        {
+            type: 'TransformComponent',
+            config: { position: { x: 150, y: 600 }, size: { x: 32, y: 48 } }
+        },
+
+        {
+            type: 'ControlledCharacterComponent',
+        },
+        ...caracterBasicsComponents,
+        {
+            type: 'RigidBodyComponent',
+            config: {
+                maxSpeed: 100
+            }
+        },
+        {
+            type: 'MultiSensorComponent',
+            config: [
+                {
+                    name: 'vision',
+                    range: 200,
+                    fovAngle: 360,
+                    requiresLineOfSight: true,
+                    filter: (entity: IEntity) => {
+                        const rb = entity.getComponent(RigidBodyComponent);
+                        return rb?.isStatic === false;
+                    }
+                },
+                {
+                    name: 'avoidance',
+                    range: 30,
+                    requiresLineOfSight: false,
+                    fovAngle: 180,
+                    filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
+                }
+            ]
+        },
+        {
+            type: 'CameraFollowComponent',
+        },
+
+    ]
+}
+
 const actions: InputBinding[] = [
+    {
+        action: 'MOUSE_MOVE',
+        keys: [['MOUSE_MOVE']]
+    },
+    {
+        action: 'CLICK',
+        keys: [['MOUSE_LEFT']]
+    },
     {
         action: 'TOGGLE_PAUSE',
         keys: [['KeyP'], ['GP_START']]
@@ -157,55 +216,6 @@ export const level_config: ILevelConfig = {
         { species: 'bird', count: 5, type: 'animal' },
     ],
     entities: [
-        {
-            name: 'player',
-            components: [
-                {
-                    type: 'SpriteComponent',
-                    config: { resourceName: 'player', ...defaultCaracterSpriteConfig }
-                },
-                {
-                    type: 'TransformComponent',
-                    config: { position: { x: 150, y: 600 }, size: { x: 32, y: 48 } }
-                },
 
-                {
-                    type: 'ControlledCharacterComponent',
-                },
-                ...caracterBasicsComponents,
-                {
-                    type: 'RigidBodyComponent',
-                    config: {
-                        maxSpeed: 100
-                    }
-                },
-                {
-                    type: 'MultiSensorComponent',
-                    config: [
-                        {
-                            name: 'vision',
-                            range: 200,
-                            fovAngle: 360,
-                            requiresLineOfSight: true,
-                            filter: (entity: IEntity) => {
-                                const rb = entity.getComponent(RigidBodyComponent);
-                                return rb?.isStatic === false;
-                            }
-                        },
-                        {
-                            name: 'avoidance',
-                            range: 30,
-                            requiresLineOfSight: false,
-                            fovAngle: 180,
-                            filter: (entity: IEntity) => !entity.getComponent(RigidBodyComponent)
-                        }
-                    ]
-                },
-                {
-                    type: 'CameraFollowComponent',
-                },
-
-            ]
-        },
     ]
 }

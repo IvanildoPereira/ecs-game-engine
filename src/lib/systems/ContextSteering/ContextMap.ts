@@ -23,7 +23,7 @@ export class ContextMap {
         }
     }
 
-    decay(interestFactor = 0.7, dangerFactor = 0.7, threshold = 0.01): void {
+    decay(interestFactor = 0, dangerFactor = 0, threshold = 0): void {
         for (let i = 0; i < this.numDirections; i++) {
             this.interest[i] *= interestFactor;
             this.danger[i] *= dangerFactor;
@@ -32,17 +32,22 @@ export class ContextMap {
         }
     }
 
+    reset(): void {
+        this.interest.fill(0);
+        this.danger.fill(0);
+    }
+
     addInterest(direction: Vector2, strength: number): void {
         for (let i = 0; i < this.numDirections; i++) {
             const dot = this.directions[i].dot(direction);
-            if (dot > 0) this.interest[i] = Math.min(1.0, this.interest[i] + dot * strength);
+            if (dot > 0) this.interest[i] = this.interest[i] + dot * strength;
         }
     }
 
     addDanger(direction: Vector2, strength: number): void {
         for (let i = 0; i < this.numDirections; i++) {
             const dot = this.directions[i].dot(direction);
-            if (dot > 0) this.danger[i] = Math.min(1.0, this.danger[i] + dot * strength);
+            if (dot > 0) this.danger[i] = this.danger[i] + dot * strength;
         }
     }
 

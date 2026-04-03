@@ -3,18 +3,18 @@ import { IEntity } from "@lib/engine/ecs/Entity";
 
 interface PursueComponentConfigs{
     target?: IEntity;
-    maxPredictionTime?: number
+    prediction?: number
     weight?: number
 }
 
 export default class PursueComponent implements Component {
     public target?: IEntity;
     public weight: number
-    public maxPredictionTime: number
+    public prediction: number
 
     constructor(configs: PursueComponentConfigs) {
         this.target = configs.target;
-        this.maxPredictionTime = configs.maxPredictionTime ?? 1
+        this.prediction = configs.prediction ?? 1
         this.weight = configs.weight ?? 0
     }
 }

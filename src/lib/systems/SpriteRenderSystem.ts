@@ -8,7 +8,7 @@ export default class SpriteRenderSystem extends System {
   }
 
   public update(args: SystemContext): void {
-    
+
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -17,7 +17,7 @@ export default class SpriteRenderSystem extends System {
       const spriteB = b.getComponent(SpriteComponent);
       return spriteA.order - spriteB.order;
     });
-    
+
     sortedEntities.forEach((entity) => {
       const sprite = entity.getComponent(SpriteComponent)
       const transform = entity.getComponent(TransformComponent)
@@ -36,9 +36,17 @@ export default class SpriteRenderSystem extends System {
 
     const currentFrame = sprite.currentFrame;
     const columns = sprite.sheetColumns;
-    
+
     const frameCoordX = (currentFrame % columns) * spreadSheetWidth;
     const frameCoordY = Math.floor(currentFrame / columns) * spreadSheetHeight;
+
+    ctx.save();
+
+    if (sprite.ctxConfigs) {
+      Object.entries(sprite.ctxConfigs).forEach(([key, value]) => {
+        (ctx as any)[key] = value;
+      });
+    }
 
     ctx.drawImage(
       sprite.resource,
@@ -51,5 +59,7 @@ export default class SpriteRenderSystem extends System {
       spreadSheetWidth * transform.scale, //How large to scale it (X)
       spreadSheetHeight * transform.scale, //How large to scale it (Y)
     );
+
+    ctx.restore()
   }
 }

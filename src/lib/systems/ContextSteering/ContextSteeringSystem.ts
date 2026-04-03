@@ -34,7 +34,7 @@ export default class ContextSteeringSystem extends System {
             const steeringComponent = entity.getComponent(SteeringComponent);
             if (!transform || !rigidbody) continue;
 
-            steeringComponent.contextMap.decay();
+            steeringComponent.contextMap.reset();
 
             for (const [behaviorComponent, config] of this.behaviors) {
                 const component = entity.getComponent(behaviorComponent);
