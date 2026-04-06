@@ -80,6 +80,7 @@ export class Level1 extends Scene {
         this.ecs.addComponent(camera, new CameraComponent({
             worldSize: new Vector2(level_config.map_config.width, level_config.map_config.height),
             viewport: new Vector2(this.game.ctx.canvas.width, this.game.ctx.canvas.height),
+            zoom: 1
         }))
         this.ecs.addComponent(camera, new TransformComponent({
             position: new Vector2(),
@@ -184,7 +185,7 @@ export class Level1 extends Scene {
             isActive: false
         }))
         debuggerManager.addDebugger(new ColliderDebugger(false))
-        debuggerManager.addDebugger(new ContextSteeringDebugger(true))
+        debuggerManager.addDebugger(new ContextSteeringDebugger(false))
         debuggerManager.addDebugger(new SensorDebugger(false))
         debuggerManager.addDebugger(new UtilityAIDebugger(false))
         debuggerManager.addDebugger(new RaycastDebugger(false))
